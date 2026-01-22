@@ -1,9 +1,9 @@
 import './App.css';
 import { useState, useEffect } from 'react';
-import Register from './Register';
-import Login from './Login';
-import ForgotPassword from './ForgotPassword';
-import Home from './Home';
+import Register from './components/auth/Register';
+import Login from './components/auth/Login';
+import ForgotPassword from './components/auth/ForgotPassword';
+import Home from './components/home/Home';
 
 function App() {
   const [currentView, setCurrentView] = useState('login'); // 'login', 'register', 'forgot'

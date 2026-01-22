@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import './Home.css';
-import Employees from './Employees';
-import Customers from './Customers';
-import Vehicles from './Vehicles';
-import Shops from './Shops';
+import Employees from '../employees/Employees';
+import Customers from '../customers/Customers';
+import Vehicles from '../vehicles/Vehicles';
+import Shops from '../shops/Shops';
 
 const Home = ({ user, onLogout }) => {
     const [activeMenu, setActiveMenu] = useState('Dashboard');
