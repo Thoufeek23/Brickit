@@ -42,7 +42,7 @@ function App() {
       <header className="App-header">
         <h1 style={{ 
           fontSize: '48px', 
-          marginBottom: '10px',
+          marginBottom: '20px',
           background: 'linear-gradient(135deg, #61dafb, #20a5d6)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
@@ -51,7 +51,7 @@ function App() {
           Brickit
         </h1>
         {currentView !== 'forgot' && (
-          <div style={{ marginBottom: '30px', display: 'flex', gap: '15px' }}>
+          <div style={{ marginBottom: '20px', display: 'flex', gap: '15px' }}>
             <button 
               onClick={() => setCurrentView('login')}
               style={{ 
