@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './ShopDetail.css';
@@ -30,7 +29,7 @@ const ShopDetail = ({ shop, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/shops/${shop._id}/transactions`);
+            const res = await api.get(`/api/shops/${shop._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -51,10 +50,10 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setError('');
         try {
             const endpoint = transactionType === 'pay' 
-                ? `${API_URL}/api/shops/${shop._id}/pay`
-                : `${API_URL}/api/shops/${shop._id}/receive`;
+                ? `/api/shops/${shop._id}/pay`
+                : `/api/shops/${shop._id}/receive`;
             
-            const res = await axios.post(endpoint, {
+            const res = await api.post(endpoint, {
                 amount: parseFloat(amount),
                 username: user.username,
                 secretPin: pin
@@ -77,7 +76,7 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(`${API_URL}/api/shops/${shop._id}`, editData);
+            const res = await api.put(`/api/shops/${shop._id}`, editData);
             
             setShopData(res.data);
             setShowEditModal(false);
@@ -98,13 +97,13 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post(`${API_URL}/api/customers/verify-pin`, {
+            await api.post(`/api/customers/verify-pin`, {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete shop
-            await axios.delete(`${API_URL}/api/shops/${shop._id}`);
+            await api.delete(`/api/shops/${shop._id}`);
             alert('Shop deleted successfully');
             onBack();
         } catch (err) {
@@ -272,7 +271,12 @@ const ShopDetail = ({ shop, onBack, user }) => {
                                 <input 
                                     type="password" 
                                     value={pin}
-                                    onChange={(e) => setPin(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '');
+                                        setPin(value);
+                                    }}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     placeholder="Enter your secret pin"
                                     required
                                     className="pin-input"
@@ -359,7 +363,12 @@ const ShopDetail = ({ shop, onBack, user }) => {
                             <input 
                                 type="password" 
                                 value={deletePin}
-                                onChange={(e) => setDeletePin(e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setDeletePin(value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
                                 placeholder="Enter your secret pin"
                                 className="pin-input"
                             />

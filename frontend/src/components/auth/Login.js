@@ -10,6 +10,7 @@ const Login = ({ onForgotPassword, onLogin }) => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -51,15 +52,25 @@ const Login = ({ onForgotPassword, onLogin }) => {
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
-                        <input 
-                            id="password"
-                            type="password" 
-                            placeholder="Enter your password" 
-                            value={formData.password}
-                            onChange={e => setFormData({...formData, password: e.target.value})}
-                            required
-                            className="input-field"
-                        />
+                        <div className="password-input-wrapper">
+                            <input 
+                                id="password"
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Enter your password" 
+                                value={formData.password}
+                                onChange={e => setFormData({...formData, password: e.target.value})}
+                                required
+                                className="input-field"
+                            />
+                            <button
+                                type="button"
+                                className="password-toggle-btn"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label="Toggle password visibility"
+                            >
+                                {showPassword ? '👁️' : '👁️‍🗨️'}
+                            </button>
+                        </div>
                     </div>
                     {error && <div className="error-message">{error}</div>}
                     <button type="submit" className="submit-btn" disabled={loading}>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './CustomerDetail.css';
@@ -55,7 +54,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/customers/${customer._id}/transactions`);
+            const res = await api.get(`/api/customers/${customer._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -64,7 +63,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
 
     const fetchOrders = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/customers/${customer._id}/orders`);
+            const res = await api.get(`/api/customers/${customer._id}/orders`);
             setOrders(res.data);
         } catch (err) {
             console.error('Error fetching orders:', err);
@@ -97,7 +96,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.post(`${API_URL}/api/customers/${customer._id}/orders`, {
+            const res = await api.post(`/api/customers/${customer._id}/orders`, {
                 ...orderData,
                 username: user.username,
                 secretPin: pin
@@ -124,8 +123,8 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             
             if (transactionType === 'receive' && selectedOrder) {
                 // Payment for specific order
-                res = await axios.post(
-                    `${API_URL}/api/customers/${customer._id}/orders/${selectedOrder._id}/pay`,
+                res = await api.post(
+                    `/api/customers/${customer._id}/orders/${selectedOrder._id}/pay`,
                     {
                         amount: parseFloat(amount),
                         username: user.username,
@@ -135,10 +134,10 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             } else {
                 // General payment/receive
                 const endpoint = transactionType === 'pay' 
-                    ? `${API_URL}/api/customers/${customer._id}/pay`
-                    : `${API_URL}/api/customers/${customer._id}/receive`;
+                    ? `/api/customers/${customer._id}/pay`
+                    : `/api/customers/${customer._id}/receive`;
                 
-                res = await axios.post(endpoint, {
+                res = await api.post(endpoint, {
                     amount: parseFloat(amount),
                     username: user.username,
                     secretPin: pin
@@ -164,7 +163,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(`${API_URL}/api/customers/${customer._id}`, editData);
+            const res = await api.put(`/api/customers/${customer._id}`, editData);
             
             setCustomerData(res.data);
             setShowEditModal(false);
@@ -185,13 +184,13 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post(`${API_URL}/api/customers/verify-pin`, {
+            await api.post('/api/customers/verify-pin', {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete customer
-            await axios.delete(`${API_URL}/api/customers/${customer._id}`);
+            await api.delete(`/api/customers/${customer._id}`);
             alert('Customer deleted successfully');
             onBack();
         } catch (err) {
@@ -214,8 +213,8 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.delete(
-                `${API_URL}/api/customers/${customer._id}/transactions/${selectedTransaction._id}`,
+            const res = await api.delete(
+                `/api/customers/${customer._id}/transactions/${selectedTransaction._id}`,
                 {
                     data: {
                         username: user.username,
@@ -267,8 +266,8 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(
-                `${API_URL}/api/customers/${customer._id}/orders/${orderToEdit._id}`,
+            const res = await api.put(
+                `/api/customers/${customer._id}/orders/${orderToEdit._id}`,
                 {
                     ...editOrderData,
                     username: user.username,
@@ -298,8 +297,8 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.delete(
-                `${API_URL}/api/customers/${customer._id}/orders/${orderToDelete._id}`,
+            const res = await api.delete(
+                `/api/customers/${customer._id}/orders/${orderToDelete._id}`,
                 {
                     data: {
                         username: user.username,
@@ -751,7 +750,12 @@ const CustomerDetail = ({ customer, onBack, user }) => {
                             <input 
                                 type="password" 
                                 value={deletePin}
-                                onChange={(e) => setDeletePin(e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setDeletePin(value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
                                 placeholder="Enter your secret pin"
                                 className="pin-input"
                             />
@@ -812,7 +816,12 @@ const CustomerDetail = ({ customer, onBack, user }) => {
                             <input 
                                 type="password" 
                                 value={deleteTransactionPin}
-                                onChange={(e) => setDeleteTransactionPin(e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setDeleteTransactionPin(value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
                                 placeholder="Enter your secret pin"
                                 className="pin-input"
                             />
@@ -899,7 +908,12 @@ const CustomerDetail = ({ customer, onBack, user }) => {
                                 <input 
                                     type="password" 
                                     value={editOrderPin}
-                                    onChange={(e) => setEditOrderPin(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '');
+                                        setEditOrderPin(value);
+                                    }}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     placeholder="Enter your secret pin"
                                     required
                                     className="pin-input"
@@ -948,7 +962,12 @@ const CustomerDetail = ({ customer, onBack, user }) => {
                             <input 
                                 type="password" 
                                 value={deleteOrderPin}
-                                onChange={(e) => setDeleteOrderPin(e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setDeleteOrderPin(value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
                                 placeholder="Enter your secret pin"
                                 className="pin-input"
                             />

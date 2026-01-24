@@ -14,6 +14,9 @@ const ForgotPassword = ({ onBackToLogin }) => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [showPin, setShowPin] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -98,42 +101,77 @@ const ForgotPassword = ({ onBackToLogin }) => {
                             </div>
                             <div className="input-group">
                                 <label htmlFor="secretPin">Secret Pin</label>
-                                <input 
-                                    id="secretPin"
-                                    type="password" 
-                                    placeholder="Enter your secret pin" 
-                                    value={formData.secretPin}
-                                    onChange={e => setFormData({...formData, secretPin: e.target.value})}
-                                    required
-                                    className="input-field"
-                                />
+                                <div className="password-input-wrapper">
+                                    <input 
+                                        id="secretPin"
+                                        type={showPin ? "text" : "password"}
+                                        placeholder="Enter your secret pin" 
+                                        value={formData.secretPin}
+                                        onChange={e => {
+                                            const value = e.target.value.replace(/\D/g, '');
+                                            setFormData({...formData, secretPin: value});
+                                        }}
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
+                                        required
+                                        className="input-field"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="password-toggle-btn"
+                                        onClick={() => setShowPin(!showPin)}
+                                        aria-label="Toggle pin visibility"
+                                    >
+                                        {showPin ? '👁️' : '👁️‍🗨️'}
+                                    </button>
+                                </div>
                             </div>
                         </>
                     ) : (
                         <>
                             <div className="input-group">
                                 <label htmlFor="newPassword">New Password</label>
-                                <input 
-                                    id="newPassword"
-                                    type="password" 
-                                    placeholder="Enter new password" 
-                                    value={formData.newPassword}
-                                    onChange={e => setFormData({...formData, newPassword: e.target.value})}
-                                    required
-                                    className="input-field"
-                                />
+                                <div className="password-input-wrapper">
+                                    <input 
+                                        id="newPassword"
+                                        type={showNewPassword ? "text" : "password"}
+                                        placeholder="Enter new password" 
+                                        value={formData.newPassword}
+                                        onChange={e => setFormData({...formData, newPassword: e.target.value})}
+                                        required
+                                        className="input-field"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="password-toggle-btn"
+                                        onClick={() => setShowNewPassword(!showNewPassword)}
+                                        aria-label="Toggle password visibility"
+                                    >
+                                        {showNewPassword ? '👁️' : '👁️‍🗨️'}
+                                    </button>
+                                </div>
                             </div>
                             <div className="input-group">
                                 <label htmlFor="confirmPassword">Confirm Password</label>
-                                <input 
-                                    id="confirmPassword"
-                                    type="password" 
-                                    placeholder="Confirm new password" 
-                                    value={formData.confirmPassword}
-                                    onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
-                                    required
-                                    className="input-field"
-                                />
+                                <div className="password-input-wrapper">
+                                    <input 
+                                        id="confirmPassword"
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        placeholder="Confirm new password" 
+                                        value={formData.confirmPassword}
+                                        onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
+                                        required
+                                        className="input-field"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="password-toggle-btn"
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        aria-label="Toggle password visibility"
+                                    >
+                                        {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
+                                    </button>
+                                </div>
                             </div>
                         </>
                     )}

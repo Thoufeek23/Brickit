@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import './Shops.css';
 import ShopDetail from './ShopDetail';
 
@@ -22,7 +21,7 @@ const Shops = ({ user }) => {
 
     const fetchShops = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/shops`);
+            const res = await api.get(`/api/shops`);
             setShops(res.data);
         } catch (err) {
             console.error('Error fetching shops:', err);
@@ -35,7 +34,7 @@ const Shops = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            const response = await axios.post(`${API_URL}/api/shops`, formData);
+            const response = await api.post(`/api/shops`, formData);
             
             console.log('Shop added successfully:', response.data);
             setShowAddModal(false);

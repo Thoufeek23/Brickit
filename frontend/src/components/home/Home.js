@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import './Home.css';
 import Employees from '../employees/Employees';
 import Customers from '../customers/Customers';
@@ -27,7 +26,7 @@ const Home = ({ user, onLogout }) => {
     const fetchAnalytics = async () => {
         setLoading(true);
         try {
-            const res = await axios.get(`${API_URL}/api/analytics/revenue?period=${period}`);
+            const res = await api.get(`/api/analytics/revenue?period=${period}`);
             setAnalytics(res.data);
         } catch (err) {
             console.error('Error fetching analytics:', err);

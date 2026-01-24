@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './EmployeeDetail.css';
@@ -35,7 +34,7 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/employees/${employee._id}/transactions`);
+            const res = await api.get(`/api/employees/${employee._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -56,10 +55,10 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
         setError('');
         try {
             const endpoint = transactionType === 'pay' 
-                ? `${API_URL}/api/employees/${employee._id}/pay`
-                : `${API_URL}/api/employees/${employee._id}/receive`;
+                ? `/api/employees/${employee._id}/pay`
+                : `/api/employees/${employee._id}/receive`;
             
-            const res = await axios.post(endpoint, {
+            const res = await api.post(endpoint, {
                 amount: parseFloat(amount),
                 username: user.username,
                 secretPin: pin
@@ -98,7 +97,7 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                 formDataToSend.append('documents', doc);
             });
 
-            const res = await axios.put(`${API_URL}/api/employees/${employee._id}`, formDataToSend, {
+            const res = await api.put(`/api/employees/${employee._id}`, formDataToSend, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             
@@ -122,13 +121,13 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post(`${API_URL}/api/employees/verify-pin`, {
+            await api.post(`/api/employees/verify-pin`, {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete employee
-            await axios.delete(`${API_URL}/api/employees/${employee._id}`);
+            await api.delete(`/api/employees/${employee._id}`);
             alert('Employee deleted successfully');
             onBack();
         } catch (err) {
@@ -307,7 +306,12 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                                 <input 
                                     type="password" 
                                     value={pin}
-                                    onChange={(e) => setPin(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '');
+                                        setPin(value);
+                                    }}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     placeholder="Enter your secret pin"
                                     required
                                     className="pin-input"
@@ -460,7 +464,12 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                             <input 
                                 type="password" 
                                 value={deletePin}
-                                onChange={(e) => setDeletePin(e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setDeletePin(value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
                                 placeholder="Enter your secret pin"
                                 className="pin-input"
                             />

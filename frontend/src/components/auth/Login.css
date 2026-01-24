@@ -67,6 +67,42 @@
     box-sizing: border-box;
 }
 
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrapper .input-field {
+    padding-right: 45px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+    opacity: 0.6;
+    user-select: none;
+}
+
+.password-toggle-btn:hover {
+    opacity: 1;
+}
+
+.password-toggle-btn:focus {
+    outline: 2px solid rgba(97, 218, 251, 0.5);
+    border-radius: 4px;
+}
+
 .input-group label {
     color: rgba(255, 255, 255, 0.8);
     font-size: 14px;

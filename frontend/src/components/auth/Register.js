@@ -12,6 +12,8 @@ const Register = ({ onRegister }) => {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showPin, setShowPin] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -66,27 +68,52 @@ const Register = ({ onRegister }) => {
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Password</label>
-                        <input 
-                            id="password"
-                            type="password" 
-                            placeholder="Create a password" 
-                            value={formData.password}
-                            onChange={e => setFormData({...formData, password: e.target.value})}
-                            required
-                            className="input-field"
-                        />
+                        <div className="password-input-wrapper">
+                            <input 
+                                id="password"
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Create a password" 
+                                value={formData.password}
+                                onChange={e => setFormData({...formData, password: e.target.value})}
+                                required
+                                className="input-field"
+                            />
+                            <button
+                                type="button"
+                                className="password-toggle-btn"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label="Toggle password visibility"
+                            >
+                                {showPassword ? '👁️' : '👁️‍🗨️'}
+                            </button>
+                        </div>
                     </div>
                     <div className="input-group">
                         <label htmlFor="secretPin">Secret Pin</label>
-                        <input 
-                            id="secretPin"
-                            type="password" 
-                            placeholder="Create a secret pin" 
-                            value={formData.secretPin}
-                            onChange={e => setFormData({...formData, secretPin: e.target.value})}
-                            required
-                            className="input-field"
-                        />
+                        <div className="password-input-wrapper">
+                            <input 
+                                id="secretPin"
+                                type={showPin ? "text" : "password"}
+                                placeholder="Create a secret pin" 
+                                value={formData.secretPin}
+                                onChange={e => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    setFormData({...formData, secretPin: value});
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                required
+                                className="input-field"
+                            />
+                            <button
+                                type="button"
+                                className="password-toggle-btn"
+                                onClick={() => setShowPin(!showPin)}
+                                aria-label="Toggle pin visibility"
+                            >
+                                {showPin ? '👁️' : '👁️‍🗨️'}
+                            </button>
+                        </div>
                     </div>
                     {error && <div className="error-message">{error}</div>}
                     <button type="submit" className="submit-btn" disabled={loading}>

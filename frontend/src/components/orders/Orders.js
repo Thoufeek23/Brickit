@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import API_URL from '../../config';
+import api from '../../api';
 import './Orders.css';
 
 const Orders = ({ user }) => {
@@ -33,7 +32,7 @@ const Orders = ({ user }) => {
 
     const fetchOrders = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/orders`);
+            const res = await api.get(`/api/orders`);
             setOrders(res.data);
         } catch (err) {
             console.error('Error fetching orders:', err);
@@ -43,7 +42,7 @@ const Orders = ({ user }) => {
 
     const fetchEmployees = async () => {
         try {
-            const res = await axios.get(`${API_URL}/api/employees`);
+            const res = await api.get(`/api/employees`);
             setEmployees(res.data);
         } catch (err) {
             console.error('Error fetching employees:', err);
@@ -90,8 +89,8 @@ const Orders = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            await axios.put(
-                `${API_URL}/api/orders/${selectedOrder._id}/schedule`,
+            await api.put(
+                `/api/orders/${selectedOrder._id}/schedule`,
                 {
                     ...scheduleData,
                     username: user.username,
@@ -114,8 +113,8 @@ const Orders = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            await axios.put(
-                `${API_URL}/api/orders/${selectedOrder._id}/close`,
+            await api.put(
+                `/api/orders/${selectedOrder._id}/close`,
                 {
                     ...closeData,
                     username: user.username,
@@ -305,7 +304,12 @@ const Orders = ({ user }) => {
                                 <input 
                                     type="password" 
                                     value={pin}
-                                    onChange={(e) => setPin(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '');
+                                        setPin(value);
+                                    }}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     placeholder="Enter your secret pin"
                                     required
                                     className="pin-input"
@@ -381,7 +385,12 @@ const Orders = ({ user }) => {
                                 <input 
                                     type="password" 
                                     value={pin}
-                                    onChange={(e) => setPin(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value.replace(/\D/g, '');
+                                        setPin(value);
+                                    }}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     placeholder="Enter your secret pin"
                                     required
                                     className="pin-input"
