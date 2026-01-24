@@ -13,6 +13,8 @@ const employeeRoutes = require('./routes/employees');
 const customerRoutes = require('./routes/customers');
 const vehicleRoutes = require('./routes/vehicles');
 const shopRoutes = require('./routes/shops');
+const analyticsRoutes = require('./routes/analytics');
+const orderRoutes = require('./routes/orders');
 
 // Import and start the salary scheduler
 const { monthlySalaryCron } = require('./jobs/salaryScheduler');
@@ -32,6 +34,8 @@ app.use('/api/employees', employeeRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/shops', shopRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Health check route
 app.get('/', (req, res) => {

@@ -136,3 +136,68 @@
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .register-card {
+        padding: 30px;
+        max-width: 400px;
+    }
+    
+    .register-header h2 {
+        font-size: 28px;
+    }
+    
+    .input-field {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+    
+    .submit-btn {
+        padding: 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .register-container {
+        padding: 20px;
+    }
+    
+    .register-card {
+        padding: 25px 20px;
+        max-width: 100%;
+        border-radius: 20px;
+    }
+    
+    .register-header {
+        margin-bottom: 25px;
+    }
+    
+    .register-header h2 {
+        font-size: 24px;
+    }
+    
+    .register-header p {
+        font-size: 13px;
+    }
+    
+    .register-form {
+        gap: 15px;
+    }
+    
+    .input-group label {
+        font-size: 13px;
+    }
+    
+    .input-field {
+        padding: 11px 12px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+    
+    .submit-btn {
+        padding: 12px;
+        font-size: 13px;
+    }
+}

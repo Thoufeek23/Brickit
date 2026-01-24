@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const Customer = require('../models/Customer');
 const Transaction = require('../models/Transaction');
+const Order = require('../models/Order');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 
@@ -149,6 +150,31 @@ router.post('/:id/pay', async (req, res) => {
         customer.balance -= amount;
         await customer.save();
         
+        // Update orders with outstanding balance (oldest first)
+        let remainingAmount = amount;
+        const ordersWithBalance = await Order.find({ 
+            customerId: customer._id,
+            balanceAmount: { $gt: 0 }
+        }).sort({ date: 1 }); // Oldest orders first
+        
+        for (const order of ordersWithBalance) {
+            if (remainingAmount <= 0) break;
+            
+            const paymentForOrder = Math.min(remainingAmount, order.balanceAmount);
+            order.balanceAmount -= paymentForOrder;
+            order.advancePaid += paymentForOrder;
+            
+            // Update order status
+            if (order.balanceAmount === 0) {
+                order.status = 'paid';
+            } else if (order.advancePaid > 0) {
+                order.status = 'partial';
+            }
+            
+            await order.save();
+            remainingAmount -= paymentForOrder;
+        }
+        
         // Create transaction
         const transaction = new Transaction({
             customerId: customer._id,
@@ -214,6 +240,325 @@ router.get('/:id/transactions', async (req, res) => {
             .sort({ createdAt: -1 })
             .populate('createdBy', 'name username');
         res.json(transactions);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Delete transaction
+router.delete('/:id/transactions/:transactionId', async (req, res) => {
+    try {
+        const { username, secretPin } = req.body;
+        
+        // Verify pin
+        const user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ msg: "User not found" });
+        
+        const isPinMatch = await bcrypt.compare(secretPin, user.secretPin);
+        if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
+        
+        // Get transaction
+        const transaction = await Transaction.findById(req.params.transactionId);
+        if (!transaction) return res.status(404).json({ msg: "Transaction not found" });
+        
+        // Get customer
+        const customer = await Customer.findById(req.params.id);
+        if (!customer) return res.status(404).json({ msg: "Customer not found" });
+        
+        // Reverse the transaction effect on balance
+        if (transaction.type === 'pay') {
+            // If it was a payment (customer gave us money), add it back to their balance
+            customer.balance += transaction.amount;
+        } else if (transaction.type === 'receive') {
+            // If it was a credit (we gave them credit), subtract it from their balance
+            customer.balance -= transaction.amount;
+        }
+        
+        await customer.save();
+        
+        // Delete the transaction
+        await Transaction.findByIdAndDelete(req.params.transactionId);
+        
+        res.json({ msg: "Transaction deleted", customer });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Add order for customer
+router.post('/:id/orders', async (req, res) => {
+    try {
+        const { date, numberOfBricks, totalAmount, advancePaid, username, secretPin } = req.body;
+        
+        // Verify pin
+        const user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ msg: "User not found" });
+        
+        const isPinMatch = await bcrypt.compare(secretPin, user.secretPin);
+        if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
+        
+        // Get customer
+        const customer = await Customer.findById(req.params.id);
+        if (!customer) return res.status(404).json({ msg: "Customer not found" });
+        
+        const balanceAmount = totalAmount - advancePaid;
+        
+        // Create order
+        const order = new Order({
+            customerId: customer._id,
+            date,
+            numberOfBricks,
+            totalAmount,
+            advancePaid,
+            balanceAmount,
+            status: balanceAmount === 0 ? 'paid' : (advancePaid > 0 ? 'partial' : 'pending'),
+            createdBy: user._id
+        });
+        await order.save();
+        
+        // Update customer balance (positive means customer owes us)
+        const balanceBefore = customer.balance;
+        customer.balance += balanceAmount;
+        await customer.save();
+        
+        // Create transaction for the order
+        const transaction = new Transaction({
+            customerId: customer._id,
+            orderId: order._id,
+            type: 'receive',
+            amount: totalAmount,
+            balanceBefore,
+            balanceAfter: customer.balance,
+            description: `Order created: ${numberOfBricks} bricks, Total: ₹${totalAmount}, Advance: ₹${advancePaid}`,
+            createdBy: user._id
+        });
+        await transaction.save();
+        
+        // If advance was paid, create a payment transaction
+        if (advancePaid > 0) {
+            const paymentTransaction = new Transaction({
+                customerId: customer._id,
+                orderId: order._id,
+                type: 'pay',
+                amount: advancePaid,
+                balanceBefore: customer.balance,
+                balanceAfter: customer.balance,
+                description: `Advance payment for order (${numberOfBricks} bricks)`,
+                createdBy: user._id
+            });
+            await paymentTransaction.save();
+        }
+        
+        res.json({ order, customer });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Get customer orders
+router.get('/:id/orders', async (req, res) => {
+    try {
+        const orders = await Order.find({ customerId: req.params.id })
+            .sort({ createdAt: -1 });
+        res.json(orders);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Pay for specific order
+router.post('/:id/orders/:orderId/pay', async (req, res) => {
+    try {
+        const { amount, username, secretPin } = req.body;
+        
+        // Verify pin
+        const user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ msg: "User not found" });
+        
+        const isPinMatch = await bcrypt.compare(secretPin, user.secretPin);
+        if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
+        
+        // Get order and customer
+        const order = await Order.findById(req.params.orderId);
+        if (!order) return res.status(404).json({ msg: "Order not found" });
+        
+        const customer = await Customer.findById(req.params.id);
+        if (!customer) return res.status(404).json({ msg: "Customer not found" });
+        
+        // Check if payment amount is valid
+        if (amount > order.balanceAmount) {
+            return res.status(400).json({ msg: "Payment amount exceeds order balance" });
+        }
+        
+        // Update order
+        order.balanceAmount -= amount;
+        order.advancePaid += amount;
+        order.status = order.balanceAmount === 0 ? 'paid' : 'partial';
+        await order.save();
+        
+        // Update customer balance
+        const balanceBefore = customer.balance;
+        customer.balance -= amount;
+        await customer.save();
+        
+        // Create transaction
+        const transaction = new Transaction({
+            customerId: customer._id,
+            type: 'pay',
+            amount,
+            balanceBefore,
+            balanceAfter: customer.balance,
+            description: `Payment for order (${order.numberOfBricks} bricks) by ${user.name}`,
+            createdBy: user._id
+        });
+        await transaction.save();
+        
+        res.json({ order, customer, transaction });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Update order
+router.put('/:id/orders/:orderId', async (req, res) => {
+    try {
+        const { date, numberOfBricks, totalAmount, advancePaid, username, secretPin } = req.body;
+        
+        // Verify pin
+        const user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ msg: "User not found" });
+        
+        const isPinMatch = await bcrypt.compare(secretPin, user.secretPin);
+        if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
+        
+        // Get order and customer
+        const order = await Order.findById(req.params.orderId);
+        if (!order) return res.status(404).json({ msg: "Order not found" });
+        
+        // Prevent editing of closed/delivered orders
+        if (order.status === 'closed') {
+            return res.status(400).json({ msg: "Cannot edit a completed delivery order" });
+        }
+        
+        // Prevent editing of fully paid orders
+        if (order.balanceAmount === 0) {
+            return res.status(400).json({ msg: "Cannot edit a fully paid order" });
+        }
+        
+        const customer = await Customer.findById(req.params.id);
+        if (!customer) return res.status(404).json({ msg: "Customer not found" });
+        
+        // Delete old order transactions
+        const oldTransactions = await Transaction.find({ orderId: req.params.orderId });
+        for (const trans of oldTransactions) {
+            // Reverse the transaction effect on balance
+            if (trans.type === 'pay') {
+                customer.balance += trans.amount;
+            } else if (trans.type === 'receive') {
+                customer.balance -= trans.amount;
+            }
+        }
+        await Transaction.deleteMany({ orderId: req.params.orderId });
+        
+        // Update order
+        order.date = date;
+        order.numberOfBricks = numberOfBricks;
+        order.totalAmount = totalAmount;
+        order.advancePaid = advancePaid;
+        order.balanceAmount = parseFloat(totalAmount) - parseFloat(advancePaid);
+        order.status = order.balanceAmount === 0 ? 'paid' : (advancePaid > 0 ? 'partial' : 'pending');
+        await order.save();
+        
+        // Update customer balance: Add totalAmount (credit given), subtract advancePaid (payment received)
+        const balanceBefore = customer.balance;
+        customer.balance += parseFloat(totalAmount) - parseFloat(advancePaid);
+        await customer.save();
+        
+        const transaction = new Transaction({
+            customerId: customer._id,
+            orderId: order._id,
+            type: 'receive',
+            amount: parseFloat(totalAmount),
+            balanceBefore,
+            balanceAfter: balanceBefore + parseFloat(totalAmount),
+            description: `Order updated: ${numberOfBricks} bricks, Total: ₹${totalAmount}, Advance: ₹${advancePaid}`,
+            createdBy: user._id
+        });
+        await transaction.save();
+        
+        // If advance was paid, create a payment transaction
+        if (parseFloat(advancePaid) > 0) {
+            const paymentTransaction = new Transaction({
+                customerId: customer._id,
+                orderId: order._id,
+                type: 'pay',
+                amount: parseFloat(advancePaid),
+                balanceBefore: balanceBefore + parseFloat(totalAmount),
+                balanceAfter: customer.balance,
+                description: `Advance payment for order (${numberOfBricks} bricks)`,
+                createdBy: user._id
+            });
+            await paymentTransaction.save();
+        }
+        
+        res.json({ order, customer });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
+    }
+});
+
+// Delete order
+router.delete('/:id/orders/:orderId', async (req, res) => {
+    try {
+        const { username, secretPin } = req.body;
+        
+        // Verify pin
+        const user = await User.findOne({ username });
+        if (!user) return res.status(400).json({ msg: "User not found" });
+        
+        const isPinMatch = await bcrypt.compare(secretPin, user.secretPin);
+        if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
+        
+        // Get order and customer
+        const order = await Order.findById(req.params.orderId);
+        if (!order) return res.status(404).json({ msg: "Order not found" });
+        
+        // Prevent deletion of closed/delivered orders
+        if (order.status === 'closed') {
+            return res.status(400).json({ msg: "Cannot delete a completed delivery order" });
+        }
+        
+        // Prevent deletion of fully paid orders
+        if (order.balanceAmount === 0) {
+            return res.status(400).json({ msg: "Cannot delete a fully paid order" });
+        }
+        
+        const customer = await Customer.findById(req.params.id);
+        if (!customer) return res.status(404).json({ msg: "Customer not found" });
+        
+        // Delete order transactions and reverse their effects
+        const orderTransactions = await Transaction.find({ orderId: req.params.orderId });
+        for (const trans of orderTransactions) {
+            // Reverse the transaction effect on balance
+            if (trans.type === 'pay') {
+                customer.balance += trans.amount;
+            } else if (trans.type === 'receive') {
+                customer.balance -= trans.amount;
+            }
+        }
+        await Transaction.deleteMany({ orderId: req.params.orderId });
+        await customer.save();
+        
+        // Delete the order
+        await Order.findByIdAndDelete(req.params.orderId);
+        
+        res.json({ msg: "Order deleted", customer });
     } catch (err) {
         console.error(err);
         res.status(500).json({ msg: "Server Error" });

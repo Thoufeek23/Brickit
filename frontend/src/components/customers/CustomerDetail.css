@@ -128,6 +128,7 @@
     border-radius: 16px;
     text-align: center;
     min-width: 200px;
+    box-sizing: border-box;
 }
 
 .balance-card.positive {
@@ -163,6 +164,14 @@
     color: #ef4444;
 }
 
+.balance-card .balance-status {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 8px;
+    font-style: italic;
+}
+
 .action-buttons {
     display: flex;
     gap: 20px;
@@ -178,6 +187,16 @@
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.3s ease;
+}
+
+.add-order-btn {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.add-order-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
 }
 
 .pay-btn {
@@ -200,6 +219,16 @@
     box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
 }
 
+.owe-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: white;
+}
+
+.owe-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+}
+
 .salary-btn {
     background: linear-gradient(135deg, #fbbf24, #f59e0b);
     color: #0f172a;
@@ -208,6 +237,269 @@
 .salary-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 30px rgba(251, 191, 36, 0.4);
+}
+
+.orders-carousel-section {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.6));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.orders-carousel-title {
+    color: #cbd5e1;
+    font-size: 24px;
+    margin: 0 0 20px 0;
+}
+
+.orders-carousel {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scroll-behavior: smooth;
+}
+
+.orders-carousel::-webkit-scrollbar {
+    height: 8px;
+}
+
+.orders-carousel::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.orders-carousel::-webkit-scrollbar-thumb {
+    background: rgba(97, 218, 251, 0.3);
+    border-radius: 10px;
+}
+
+.orders-carousel::-webkit-scrollbar-thumb:hover {
+    background: rgba(97, 218, 251, 0.5);
+}
+
+.order-card-mini {
+    min-width: 240px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 18px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.order-card-mini::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(97, 218, 251, 0.5), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.order-card-mini:hover::before {
+    opacity: 1;
+}
+
+.order-card-mini.pending {
+    border-color: rgba(251, 191, 36, 0.6);
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(245, 158, 11, 0.05));
+}
+
+.order-card-mini.pending::before {
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.8), transparent);
+}
+
+.order-card-mini.partial {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: linear-gradient(145deg, rgba(59, 130, 246, 0.08), rgba(37, 99, 235, 0.05));
+}
+
+.order-card-mini.partial::before {
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.8), transparent);
+}
+
+.order-card-mini.paid {
+    border-color: rgba(34, 197, 94, 0.6);
+    background: linear-gradient(145deg, rgba(34, 197, 94, 0.08), rgba(22, 163, 74, 0.05));
+}
+
+.order-card-mini.paid::before {
+    background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.8), transparent);
+}
+
+.order-card-mini.scheduled {
+    border-color: rgba(168, 85, 247, 0.6);
+    background: linear-gradient(145deg, rgba(168, 85, 247, 0.08), rgba(147, 51, 234, 0.05));
+}
+
+.order-card-mini.scheduled::before {
+    background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.8), transparent);
+}
+
+.order-card-mini.closed {
+    border-color: rgba(100, 116, 139, 0.5);
+    background: linear-gradient(145deg, rgba(100, 116, 139, 0.08), rgba(71, 85, 105, 0.05));
+    opacity: 0.85;
+}
+
+.order-card-mini.closed::before {
+    background: linear-gradient(90deg, transparent, rgba(100, 116, 139, 0.6), transparent);
+}
+
+.order-card-mini:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+.order-card-mini.pending:hover {
+    box-shadow: 0 15px 40px rgba(251, 191, 36, 0.25);
+}
+
+.order-card-mini.partial:hover {
+    box-shadow: 0 15px 40px rgba(59, 130, 246, 0.25);
+}
+
+.order-card-mini.paid:hover {
+    box-shadow: 0 15px 40px rgba(34, 197, 94, 0.25);
+}
+
+.order-card-mini.scheduled:hover {
+    box-shadow: 0 15px 40px rgba(168, 85, 247, 0.25);
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.order-date {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.order-date::before {
+    content: '📅';
+    font-size: 14px;
+}
+
+.order-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.order-edit-btn,
+.order-delete-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-edit-btn:hover {
+    transform: scale(1.15);
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+}
+
+.order-delete-btn:hover {
+    transform: scale(1.15);
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.order-card-body {
+    text-align: center;
+    padding: 10px 0;
+}
+
+.order-card-body p {
+    color: #cbd5e1;
+    margin: 8px 0;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.order-card-body p strong {
+    color: #61dafb;
+    font-size: 16px;
+}
+
+.order-amount {
+    color: #61dafb !important;
+    font-size: 22px !important;
+    font-weight: bold !important;
+    margin: 10px 0 !important;
+    text-shadow: 0 2px 10px rgba(97, 218, 251, 0.3);
+}
+
+.order-balance {
+    color: #fbbf24 !important;
+    font-size: 12px !important;
+    background: rgba(251, 191, 36, 0.1);
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-flex !important;
+    margin: 10px auto 15px !important;
+}
+
+.order-status-badge {
+    display: none;
+}
+
+.order-status-badge.pending {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.2));
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.order-status-badge.partial {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.2));
+    color: #3b82f6;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.order-status-badge.paid {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(22, 163, 74, 0.2));
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.order-status-badge.scheduled {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(147, 51, 234, 0.2));
+    color: #a855f7;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.order-status-badge.closed {
+    background: linear-gradient(135deg, rgba(100, 116, 139, 0.3), rgba(71, 85, 105, 0.2));
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, 0.4);
 }
 
 .salary-info {
@@ -300,13 +592,13 @@
 }
 
 .transaction-type.pay {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
 }
 
 .transaction-type.receive {
-    background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
 }
 
 .transaction-type.salary {
@@ -326,12 +618,67 @@
     font-size: 16px;
 }
 
+.delete-transaction-btn {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.delete-transaction-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: scale(1.1);
+}
+
+.cancel-btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+    border: 2px solid rgba(148, 163, 184, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+    background: rgba(148, 163, 184, 0.2);
+}
+
+.cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .pin-verification {
     background: rgba(97, 218, 251, 0.05);
     border: 1px solid rgba(97, 218, 251, 0.2);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 20px;
+}
+
+.order-details {
+    background: rgba(59, 130, 246, 0.05);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.order-details p {
+    color: #cbd5e1;
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.order-details strong {
+    color: #61dafb;
 }
 
 .pin-message {
@@ -392,11 +739,27 @@
 @media (max-width: 768px) {
     .detail-header {
         flex-direction: column;
+        padding: 20px;
     }
 
     .detail-left {
         flex-direction: column;
         width: 100%;
+        gap: 15px;
+    }
+    
+    .detail-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 36px;
+    }
+    
+    .detail-info h2 {
+        font-size: 24px;
+    }
+    
+    .detail-position {
+        font-size: 16px;
     }
 
     .detail-right {
@@ -406,10 +769,22 @@
 
     .balance-card {
         width: 100%;
+        padding: 20px;
+        min-width: auto;
+    }
+    
+    .balance-card .balance-amount {
+        font-size: 28px;
     }
 
     .action-buttons {
         flex-direction: column;
+        gap: 12px;
+    }
+    
+    .action-btn {
+        padding: 14px;
+        font-size: 14px;
     }
 
     .transactions-table {
@@ -419,5 +794,73 @@
     .transactions-table th,
     .transactions-table td {
         padding: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .customer-detail-container {
+        padding: 10px;
+    }
+    
+    .detail-header {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .detail-left {
+        gap: 10px;
+    }
+    
+    .detail-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+    }
+    
+    .detail-info h2 {
+        font-size: 20px;
+        word-break: break-word;
+    }
+    
+    .detail-position {
+        font-size: 14px;
+    }
+    
+    .detail-contact {
+        font-size: 13px;
+        word-break: break-word;
+    }
+    
+    .edit-btn,
+    .delete-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+    
+    .balance-card {
+        padding: 15px;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .balance-card .balance-label {
+        font-size: 10px;
+        margin-bottom: 8px;
+    }
+    
+    .balance-card .balance-amount {
+        font-size: 28px;
+        word-break: break-word;
+    }
+    
+    .balance-card .balance-status {
+        font-size: 11px;
+        margin-top: 6px;
+    }
+    
+    .action-btn {
+        padding: 12px;
+        font-size: 13px;
     }
 }

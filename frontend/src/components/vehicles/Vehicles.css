@@ -10,46 +10,47 @@
 }
 
 .vehicles-header h2 {
+    color: #cbd5e1;
     font-size: 28px;
-    color: #333;
+    margin: 0;
 }
 
 .add-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
     padding: 12px 24px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
-    transition: transform 0.2s, box-shadow 0.2s;
+    background: linear-gradient(135deg, #61dafb, #20a5d6);
+    color: #0f172a;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 .add-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 10px 30px rgba(97, 218, 251, 0.4);
 }
 
 .vehicles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
 }
 
 .vehicle-card {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.6));
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
-    border-left: 4px solid #667eea;
 }
 
 .vehicle-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .vehicle-icon {
@@ -59,14 +60,13 @@
 }
 
 .vehicle-card h3 {
+    color: #cbd5e1;
     font-size: 22px;
-    color: #333;
-    margin: 10px 0;
-    text-align: center;
+    margin: 0 0 8px 0;
 }
 
 .fc-due {
-    color: #666;
+    color: #94a3b8;
     font-size: 14px;
     text-align: center;
     margin: 10px 0;
@@ -74,7 +74,7 @@
 
 .documents-count {
     text-align: center;
-    color: #667eea;
+    color: #61dafb;
     font-size: 14px;
     margin-top: 10px;
     font-weight: 500;
@@ -87,27 +87,29 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.8);
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     z-index: 1000;
 }
 
 .modal {
-    background: white;
-    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
     padding: 30px;
     width: 90%;
-    max-width: 600px;
+    max-width: 450px;
     max-height: 90vh;
     overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
 .modal h3 {
+    color: #cbd5e1;
     font-size: 24px;
-    color: #333;
-    margin-bottom: 20px;
+    margin: 0 0 25px 0;
 }
 
 .form-group {
@@ -116,30 +118,35 @@
 
 .form-group label {
     display: block;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
     margin-bottom: 8px;
-    font-weight: 600;
-    color: #555;
 }
 
 .form-group input,
 .form-group select {
     width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    padding: 12px 15px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #cbd5e1;
     font-size: 14px;
+    transition: all 0.3s ease;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: #61dafb;
+    background: rgba(15, 23, 42, 0.7);
 }
 
 .form-group small {
     display: block;
     margin-top: 5px;
-    color: #888;
+    color: #94a3b8;
     font-size: 12px;
 }
 
@@ -152,13 +159,14 @@
 .file-list {
     margin-top: 10px;
     padding: 10px;
-    background: #f9fafb;
-    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
 }
 
 .file-item {
     padding: 5px;
-    color: #555;
+    color: #cbd5e1;
     font-size: 14px;
 }
 
@@ -170,32 +178,35 @@
 }
 
 .modal-actions button {
-    padding: 10px 20px;
+    padding: 12px 24px;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
 }
 
 .modal-actions button[type="button"] {
-    background: #e5e7eb;
-    color: #374151;
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 2px solid rgba(239, 68, 68, 0.3);
 }
 
 .modal-actions button[type="button"]:hover {
-    background: #d1d5db;
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
+    transform: translateY(-2px);
 }
 
 .modal-actions button[type="submit"] {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(135deg, #61dafb, #20a5d6);
+    color: #0f172a;
 }
 
 .modal-actions button[type="submit"]:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(97, 218, 251, 0.4);
 }
 
 .modal-actions button:disabled {
@@ -204,10 +215,123 @@
 }
 
 .error-message {
-    background: #fee2e2;
-    color: #991b1b;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
     padding: 12px;
-    border-radius: 6px;
-    margin-bottom: 20px;
+    border-radius: 8px;
     font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .vehicles-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .vehicles-container {
+        padding: 15px;
+    }
+    
+    .vehicles-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .vehicles-header h2 {
+        font-size: 24px;
+    }
+    
+    .add-btn {
+        width: 100%;
+    }
+    
+    .vehicles-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .vehicle-card {
+        padding: 20px;
+    }
+    
+    .vehicle-icon {
+        font-size: 40px;
+    }
+    
+    .vehicle-card h3 {
+        font-size: 18px;
+    }
+    
+    .modal {
+        width: 95%;
+        padding: 20px;
+    }
+    
+    .modal h3 {
+        font-size: 20px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .vehicles-container {
+        padding: 10px;
+    }
+    
+    .vehicles-header h2 {
+        font-size: 20px;
+    }
+    
+    .add-btn {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+    
+    .vehicles-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .vehicle-card {
+        padding: 15px;
+    }
+    
+    .vehicle-icon {
+        font-size: 36px;
+    }
+    
+    .vehicle-card h3 {
+        font-size: 16px;
+    }
+    
+    .fc-due {
+        font-size: 12px;
+    }
+    
+    .modal {
+        padding: 15px;
+    }
+    
+    .modal h3 {
+        font-size: 18px;
+    }
+    
+    .form-group input,
+    .form-group select {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+    
+    .modal-actions button {
+        padding: 10px 20px;
+        font-size: 13px;
+    }
 }

@@ -165,3 +165,72 @@
 .forgot-password-link:hover::after {
     transform: translateX(-50%) scaleX(1);
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .login-card {
+        padding: 30px;
+        max-width: 400px;
+    }
+    
+    .login-header h2 {
+        font-size: 28px;
+    }
+    
+    .input-field {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+    
+    .submit-btn {
+        padding: 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 20px;
+    }
+    
+    .login-card {
+        padding: 25px 20px;
+        max-width: 100%;
+        border-radius: 20px;
+    }
+    
+    .login-header {
+        margin-bottom: 25px;
+    }
+    
+    .login-header h2 {
+        font-size: 24px;
+    }
+    
+    .login-header p {
+        font-size: 13px;
+    }
+    
+    .login-form {
+        gap: 15px;
+    }
+    
+    .input-group label {
+        font-size: 13px;
+    }
+    
+    .input-field {
+        padding: 11px 12px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+    
+    .submit-btn {
+        padding: 12px;
+        font-size: 13px;
+    }
+    
+    .forgot-password-link {
+        font-size: 13px;
+    }
+}

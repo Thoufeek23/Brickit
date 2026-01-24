@@ -75,7 +75,7 @@ const Customers = ({ user }) => {
                 {customers.map((customer) => (
                     <div 
                         key={customer._id} 
-                        className={`customer-card ${customer.balance > 0 ? 'positive' : 'negative'}`}
+                        className={`customer-card ${customer.balance > 0 ? 'negative' : 'positive'}`}
                         onClick={() => setSelectedCustomer(customer)}
                     >
                         <div className="customer-avatar">

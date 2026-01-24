@@ -129,7 +129,7 @@
     border-radius: 20px;
     padding: 30px;
     width: 90%;
-    max-width: 500px;
+    max-width: 400px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
@@ -231,4 +231,126 @@
     border-radius: 8px;
     font-size: 14px;
     margin-bottom: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .shops-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .shops-container {
+        padding: 15px;
+    }
+    
+    .shops-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .shops-header h2 {
+        font-size: 24px;
+    }
+    
+    .add-btn {
+        width: 100%;
+    }
+    
+    .shops-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .shop-card {
+        padding: 20px;
+    }
+    
+    .shop-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+    }
+    
+    .shop-card h3 {
+        font-size: 18px;
+    }
+    
+    .balance-amount {
+        font-size: 24px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+    }
+    
+    .modal-header h3 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .shops-container {
+        padding: 10px;
+    }
+    
+    .shops-header h2 {
+        font-size: 20px;
+    }
+    
+    .add-btn {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+    
+    .shops-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .shop-card {
+        padding: 15px;
+    }
+    
+    .shop-avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+    }
+    
+    .shop-card h3 {
+        font-size: 16px;
+    }
+    
+    .balance-amount {
+        font-size: 20px;
+    }
+    
+    .modal-content {
+        padding: 15px;
+    }
+    
+    .modal-header h3 {
+        font-size: 18px;
+    }
+    
+    .close-btn {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+    
+    .submit-btn {
+        padding: 12px;
+        font-size: 14px;
+    }
 }
