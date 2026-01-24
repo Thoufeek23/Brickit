@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './Login.css';
 
 const Login = ({ onForgotPassword, onLogin }) => {
@@ -15,7 +16,7 @@ const Login = ({ onForgotPassword, onLogin }) => {
         setError('');
         setLoading(true);
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/login', formData);
+            const res = await axios.post(`${API_URL}/api/auth/login`, formData);
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
             onLogin(res.data.user);

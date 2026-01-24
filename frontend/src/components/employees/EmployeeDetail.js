@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './EmployeeDetail.css';
@@ -34,7 +35,7 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/employees/${employee._id}/transactions`);
+            const res = await axios.get(`${API_URL}/api/employees/${employee._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -55,8 +56,8 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
         setError('');
         try {
             const endpoint = transactionType === 'pay' 
-                ? `http://localhost:5000/api/employees/${employee._id}/pay`
-                : `http://localhost:5000/api/employees/${employee._id}/receive`;
+                ? `${API_URL}/api/employees/${employee._id}/pay`
+                : `${API_URL}/api/employees/${employee._id}/receive`;
             
             const res = await axios.post(endpoint, {
                 amount: parseFloat(amount),
@@ -97,7 +98,7 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                 formDataToSend.append('documents', doc);
             });
 
-            const res = await axios.put(`http://localhost:5000/api/employees/${employee._id}`, formDataToSend, {
+            const res = await axios.put(`${API_URL}/api/employees/${employee._id}`, formDataToSend, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             
@@ -121,13 +122,13 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post('http://localhost:5000/api/employees/verify-pin', {
+            await axios.post(`${API_URL}/api/employees/verify-pin`, {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete employee
-            await axios.delete(`http://localhost:5000/api/employees/${employee._id}`);
+            await axios.delete(`${API_URL}/api/employees/${employee._id}`);
             alert('Employee deleted successfully');
             onBack();
         } catch (err) {

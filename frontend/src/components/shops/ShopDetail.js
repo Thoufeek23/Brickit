@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './ShopDetail.css';
@@ -29,7 +30,7 @@ const ShopDetail = ({ shop, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/shops/${shop._id}/transactions`);
+            const res = await axios.get(`${API_URL}/api/shops/${shop._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -50,8 +51,8 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setError('');
         try {
             const endpoint = transactionType === 'pay' 
-                ? `http://localhost:5000/api/shops/${shop._id}/pay`
-                : `http://localhost:5000/api/shops/${shop._id}/receive`;
+                ? `${API_URL}/api/shops/${shop._id}/pay`
+                : `${API_URL}/api/shops/${shop._id}/receive`;
             
             const res = await axios.post(endpoint, {
                 amount: parseFloat(amount),
@@ -76,7 +77,7 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(`http://localhost:5000/api/shops/${shop._id}`, editData);
+            const res = await axios.put(`${API_URL}/api/shops/${shop._id}`, editData);
             
             setShopData(res.data);
             setShowEditModal(false);
@@ -97,13 +98,13 @@ const ShopDetail = ({ shop, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post('http://localhost:5000/api/customers/verify-pin', {
+            await axios.post(`${API_URL}/api/customers/verify-pin`, {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete shop
-            await axios.delete(`http://localhost:5000/api/shops/${shop._id}`);
+            await axios.delete(`${API_URL}/api/shops/${shop._id}`);
             alert('Shop deleted successfully');
             onBack();
         } catch (err) {

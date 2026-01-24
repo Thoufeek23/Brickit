@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './VehicleDetail.css';
 
 const VehicleDetail = ({ vehicle, onBack }) => {
@@ -38,7 +39,7 @@ const VehicleDetail = ({ vehicle, onBack }) => {
                 data.append('documents', file);
             });
 
-            await axios.put(`http://localhost:5000/api/vehicles/${vehicle._id}`, data, {
+            await axios.put(`${API_URL}/api/vehicles/${vehicle._id}`, data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }
@@ -59,7 +60,7 @@ const VehicleDetail = ({ vehicle, onBack }) => {
     const handleDelete = async () => {
         if (window.confirm('Are you sure you want to delete this vehicle? This action cannot be undone.')) {
             try {
-                await axios.delete(`http://localhost:5000/api/vehicles/${vehicle._id}`);
+                await axios.delete(`${API_URL}/api/vehicles/${vehicle._id}`);
                 onBack();
             } catch (err) {
                 console.error('Error deleting vehicle:', err);
@@ -71,7 +72,7 @@ const VehicleDetail = ({ vehicle, onBack }) => {
     const handleDeleteDocument = async (docId) => {
         if (window.confirm('Are you sure you want to delete this document?')) {
             try {
-                await axios.delete(`http://localhost:5000/api/vehicles/${vehicle._id}/documents/${docId}`);
+                await axios.delete(`${API_URL}/api/vehicles/${vehicle._id}/documents/${docId}`);
                 onBack();
             } catch (err) {
                 console.error('Error deleting document:', err);

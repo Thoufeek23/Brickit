@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './Employees.css';
 import EmployeeDetail from './EmployeeDetail';
 
@@ -26,7 +27,7 @@ const Employees = ({ user }) => {
 
     const fetchEmployees = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/employees');
+            const res = await axios.get(`${API_URL}/api/employees`);
             setEmployees(res.data);
         } catch (err) {
             console.error('Error fetching employees:', err);
@@ -55,7 +56,7 @@ const Employees = ({ user }) => {
                 formDataToSend.append('documents', doc);
             });
 
-            const response = await axios.post('http://localhost:5000/api/employees', formDataToSend, {
+            const response = await axios.post(`${API_URL}/api/employees`, formDataToSend, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             

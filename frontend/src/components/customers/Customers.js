@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './Customers.css';
 import CustomerDetail from './CustomerDetail';
 
@@ -21,7 +22,7 @@ const Customers = ({ user }) => {
 
     const fetchCustomers = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/customers');
+            const res = await axios.get(`${API_URL}/api/customers`);
             setCustomers(res.data);
         } catch (err) {
             console.error('Error fetching customers:', err);
@@ -34,7 +35,7 @@ const Customers = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            const response = await axios.post('http://localhost:5000/api/customers', formData);
+            const response = await axios.post(`${API_URL}/api/customers`, formData);
             
             console.log('Customer added successfully:', response.data);
             setShowAddModal(false);

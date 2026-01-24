@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './ForgotPassword.css';
 
 const ForgotPassword = ({ onBackToLogin }) => {
@@ -33,14 +34,14 @@ const ForgotPassword = ({ onBackToLogin }) => {
         try {
             if (step === 1) {
                 // Verify username and secret pin first
-                await axios.post('http://localhost:5000/api/auth/verify-pin', {
+                await axios.post(`${API_URL}/api/auth/verify-pin`, {
                     username: formData.username,
                     secretPin: formData.secretPin
                 });
                 setStep(2);
             } else {
                 // Reset password
-                await axios.post('http://localhost:5000/api/auth/reset-password', {
+                await axios.post(`${API_URL}/api/auth/reset-password`, {
                     username: formData.username,
                     secretPin: formData.secretPin,
                     newPassword: formData.newPassword

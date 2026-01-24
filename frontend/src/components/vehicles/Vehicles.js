@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './Vehicles.css';
 import VehicleDetail from './VehicleDetail';
 
@@ -21,7 +22,7 @@ const Vehicles = ({ user }) => {
 
     const fetchVehicles = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/vehicles');
+            const res = await axios.get(`${API_URL}/api/vehicles`);
             setVehicles(res.data);
         } catch (err) {
             console.error('Error fetching vehicles:', err);
@@ -55,7 +56,7 @@ const Vehicles = ({ user }) => {
                 data.append('documents', file);
             });
 
-            await axios.post('http://localhost:5000/api/vehicles', data, {
+            await axios.post(`${API_URL}/api/vehicles`, data, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './CustomerDetail.css';
@@ -54,7 +55,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
 
     const fetchTransactions = async () => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/customers/${customer._id}/transactions`);
+            const res = await axios.get(`${API_URL}/api/customers/${customer._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
             console.error('Error fetching transactions:', err);
@@ -63,7 +64,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
 
     const fetchOrders = async () => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/customers/${customer._id}/orders`);
+            const res = await axios.get(`${API_URL}/api/customers/${customer._id}/orders`);
             setOrders(res.data);
         } catch (err) {
             console.error('Error fetching orders:', err);
@@ -96,7 +97,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.post(`http://localhost:5000/api/customers/${customer._id}/orders`, {
+            const res = await axios.post(`${API_URL}/api/customers/${customer._id}/orders`, {
                 ...orderData,
                 username: user.username,
                 secretPin: pin
@@ -124,7 +125,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             if (transactionType === 'receive' && selectedOrder) {
                 // Payment for specific order
                 res = await axios.post(
-                    `http://localhost:5000/api/customers/${customer._id}/orders/${selectedOrder._id}/pay`,
+                    `${API_URL}/api/customers/${customer._id}/orders/${selectedOrder._id}/pay`,
                     {
                         amount: parseFloat(amount),
                         username: user.username,
@@ -134,8 +135,8 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             } else {
                 // General payment/receive
                 const endpoint = transactionType === 'pay' 
-                    ? `http://localhost:5000/api/customers/${customer._id}/pay`
-                    : `http://localhost:5000/api/customers/${customer._id}/receive`;
+                    ? `${API_URL}/api/customers/${customer._id}/pay`
+                    : `${API_URL}/api/customers/${customer._id}/receive`;
                 
                 res = await axios.post(endpoint, {
                     amount: parseFloat(amount),
@@ -163,7 +164,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(`http://localhost:5000/api/customers/${customer._id}`, editData);
+            const res = await axios.put(`${API_URL}/api/customers/${customer._id}`, editData);
             
             setCustomerData(res.data);
             setShowEditModal(false);
@@ -184,13 +185,13 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setError('');
         try {
             // Verify PIN first
-            await axios.post('http://localhost:5000/api/customers/verify-pin', {
+            await axios.post(`${API_URL}/api/customers/verify-pin`, {
                 username: user.username,
                 secretPin: deletePin
             });
 
             // If PIN is valid, delete customer
-            await axios.delete(`http://localhost:5000/api/customers/${customer._id}`);
+            await axios.delete(`${API_URL}/api/customers/${customer._id}`);
             alert('Customer deleted successfully');
             onBack();
         } catch (err) {
@@ -214,7 +215,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setError('');
         try {
             const res = await axios.delete(
-                `http://localhost:5000/api/customers/${customer._id}/transactions/${selectedTransaction._id}`,
+                `${API_URL}/api/customers/${customer._id}/transactions/${selectedTransaction._id}`,
                 {
                     data: {
                         username: user.username,
@@ -267,7 +268,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setError('');
         try {
             const res = await axios.put(
-                `http://localhost:5000/api/customers/${customer._id}/orders/${orderToEdit._id}`,
+                `${API_URL}/api/customers/${customer._id}/orders/${orderToEdit._id}`,
                 {
                     ...editOrderData,
                     username: user.username,
@@ -298,7 +299,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
         setError('');
         try {
             const res = await axios.delete(
-                `http://localhost:5000/api/customers/${customer._id}/orders/${orderToDelete._id}`,
+                `${API_URL}/api/customers/${customer._id}/orders/${orderToDelete._id}`,
                 {
                     data: {
                         username: user.username,

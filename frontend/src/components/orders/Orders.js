@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import API_URL from '../../config';
 import './Orders.css';
 
 const Orders = ({ user }) => {
@@ -32,7 +33,7 @@ const Orders = ({ user }) => {
 
     const fetchOrders = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/orders');
+            const res = await axios.get(`${API_URL}/api/orders`);
             setOrders(res.data);
         } catch (err) {
             console.error('Error fetching orders:', err);
@@ -42,7 +43,7 @@ const Orders = ({ user }) => {
 
     const fetchEmployees = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/employees');
+            const res = await axios.get(`${API_URL}/api/employees`);
             setEmployees(res.data);
         } catch (err) {
             console.error('Error fetching employees:', err);
@@ -90,7 +91,7 @@ const Orders = ({ user }) => {
         setError('');
         try {
             await axios.put(
-                `http://localhost:5000/api/orders/${selectedOrder._id}/schedule`,
+                `${API_URL}/api/orders/${selectedOrder._id}/schedule`,
                 {
                     ...scheduleData,
                     username: user.username,
@@ -114,7 +115,7 @@ const Orders = ({ user }) => {
         setError('');
         try {
             await axios.put(
-                `http://localhost:5000/api/orders/${selectedOrder._id}/close`,
+                `${API_URL}/api/orders/${selectedOrder._id}/close`,
                 {
                     ...closeData,
                     username: user.username,
