@@ -49,6 +49,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
     useEffect(() => {
         fetchTransactions();
         fetchOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchTransactions = async () => {

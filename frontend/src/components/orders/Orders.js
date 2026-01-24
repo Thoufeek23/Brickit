@@ -89,7 +89,7 @@ const Orders = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(
+            await axios.put(
                 `http://localhost:5000/api/orders/${selectedOrder._id}/schedule`,
                 {
                     ...scheduleData,
@@ -113,7 +113,7 @@ const Orders = ({ user }) => {
         setLoading(true);
         setError('');
         try {
-            const res = await axios.put(
+            await axios.put(
                 `http://localhost:5000/api/orders/${selectedOrder._id}/close`,
                 {
                     ...closeData,
