@@ -7,6 +7,7 @@ const Employee = require('../models/Employee');
 const Transaction = require('../models/Transaction');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const auth = require('../middleware/auth');
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -25,9 +26,9 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 // Get all employees
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
-        const employees = await Employee.find().sort({ createdAt: -1 });
+        const employees = await Employee.find({ companyId: req.companyId }).sort({ createdAt: -1 });
         res.json(employees);
     } catch (err) {
         console.error(err);
@@ -36,9 +37,9 @@ router.get('/', async (req, res) => {
 });
 
 // Get single employee
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth, async (req, res) => {
     try {
-        const employee = await Employee.findById(req.params.id);
+        const employee = await Employee.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!employee) return res.status(404).json({ msg: "Employee not found" });
         res.json(employee);
     } catch (err) {
@@ -48,11 +49,8 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create employee
-router.post('/', upload.array('documents', 10), async (req, res) => {
+router.post('/', auth, upload.array('supportingDocuments', 10), async (req, res) => {
     try {
-        console.log('Received employee data:', req.body);
-        console.log('Received files:', req.files);
-        
         const { name, address, phone, type, customType, dateOfJoining, baseSalary } = req.body;
         
         const supportingDocuments = req.files ? req.files.map(file => ({
@@ -68,22 +66,23 @@ router.post('/', upload.array('documents', 10), async (req, res) => {
             type,
             customType: type === 'Custom' ? customType : undefined,
             supportingDocuments,
-            dateOfJoining: dateOfJoining || new Date(),
+            dateOfJoining,
             baseSalary,
-            balance: 0
+            balance: 0,
+            companyId: req.companyId,
+            createdBy: req.userId
         });
 
         await employee.save();
-        console.log('Employee saved successfully:', employee._id);
         res.json(employee);
     } catch (err) {
-        console.error('Error creating employee:', err);
-        res.status(500).json({ msg: err.message || "Server Error" });
+        console.error(err);
+        res.status(500).json({ msg: "Server Error" });
     }
 });
 
 // Update employee
-router.put('/:id', upload.array('documents', 10), async (req, res) => {
+router.put('/:id', auth, upload.array('supportingDocuments', 10), async (req, res) => {
     try {
         const { name, address, phone, type, customType, dateOfJoining, baseSalary } = req.body;
         
@@ -99,7 +98,7 @@ router.put('/:id', upload.array('documents', 10), async (req, res) => {
 
         // If new files are uploaded, add them to the existing documents
         if (req.files && req.files.length > 0) {
-            const employee = await Employee.findById(req.params.id);
+            const employee = await Employee.findOne({ _id: req.params.id, companyId: req.companyId });
             const newDocuments = req.files.map(file => ({
                 filename: file.filename,
                 originalName: file.originalname,
@@ -108,8 +107,8 @@ router.put('/:id', upload.array('documents', 10), async (req, res) => {
             updateData.supportingDocuments = [...(employee.supportingDocuments || []), ...newDocuments];
         }
         
-        const employee = await Employee.findByIdAndUpdate(
-            req.params.id,
+        const employee = await Employee.findOneAndUpdate(
+            { _id: req.params.id, companyId: req.companyId },
             updateData,
             { new: true }
         );
@@ -123,13 +122,13 @@ router.put('/:id', upload.array('documents', 10), async (req, res) => {
 });
 
 // Delete employee
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
-        const employee = await Employee.findByIdAndDelete(req.params.id);
+        const employee = await Employee.findOneAndDelete({ _id: req.params.id, companyId: req.companyId });
         if (!employee) return res.status(404).json({ msg: "Employee not found" });
         
         // Delete all transactions for this employee
-        await Transaction.deleteMany({ employeeId: req.params.id });
+        await Transaction.deleteMany({ employeeId: req.params.id, companyId: req.companyId });
         
         res.json({ msg: "Employee deleted" });
     } catch (err) {
@@ -139,7 +138,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 // Verify pin
-router.post('/verify-pin', async (req, res) => {
+router.post('/verify-pin', auth, async (req, res) => {
     try {
         const { username, secretPin } = req.body;
         
@@ -157,7 +156,7 @@ router.post('/verify-pin', async (req, res) => {
 });
 
 // Pay employee
-router.post('/:id/pay', async (req, res) => {
+router.post('/:id/pay', auth, async (req, res) => {
     try {
         const { amount, username, secretPin } = req.body;
         
@@ -169,7 +168,7 @@ router.post('/:id/pay', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get employee and update balance
-        const employee = await Employee.findById(req.params.id);
+        const employee = await Employee.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!employee) return res.status(404).json({ msg: "Employee not found" });
         
         const balanceBefore = employee.balance;
@@ -184,6 +183,7 @@ router.post('/:id/pay', async (req, res) => {
             balanceBefore,
             balanceAfter: employee.balance,
             description: `Payment made by ${user.name}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -196,7 +196,7 @@ router.post('/:id/pay', async (req, res) => {
 });
 
 // Receive from employee
-router.post('/:id/receive', async (req, res) => {
+router.post('/:id/receive', auth, async (req, res) => {
     try {
         const { amount, username, secretPin } = req.body;
         
@@ -208,7 +208,7 @@ router.post('/:id/receive', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get employee and update balance
-        const employee = await Employee.findById(req.params.id);
+        const employee = await Employee.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!employee) return res.status(404).json({ msg: "Employee not found" });
         
         const balanceBefore = employee.balance;
@@ -223,6 +223,7 @@ router.post('/:id/receive', async (req, res) => {
             balanceBefore,
             balanceAfter: employee.balance,
             description: `Payment received by ${user.name}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -235,9 +236,9 @@ router.post('/:id/receive', async (req, res) => {
 });
 
 // Get employee transactions
-router.get('/:id/transactions', async (req, res) => {
+router.get('/:id/transactions', auth, async (req, res) => {
     try {
-        const transactions = await Transaction.find({ employeeId: req.params.id })
+        const transactions = await Transaction.find({ employeeId: req.params.id, companyId: req.companyId })
             .sort({ createdAt: -1 })
             .populate('createdBy', 'name username');
         res.json(transactions);

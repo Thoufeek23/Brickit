@@ -61,6 +61,11 @@ const OrderSchema = new mongoose.Schema({
     closedAt: {
         type: Date
     },
+    companyId: {
+        type: String,
+        required: true,
+        index: true
+    },
     createdBy: { 
         type: mongoose.Schema.Types.ObjectId, 
         ref: 'User' 

@@ -16,6 +16,11 @@ const ShopSchema = new mongoose.Schema({
     balance: {
         type: Number,
         default: 0
+    },
+    companyId: {
+        type: String,
+        required: true,
+        index: true
     }
 }, {
     timestamps: true

@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Transaction = require('../models/Transaction');
 const Order = require('../models/Order');
+const auth = require('../middleware/auth');
 
 // Get analytics data
-router.get('/revenue', async (req, res) => {
+router.get('/revenue', auth, async (req, res) => {
     try {
         const { period = 'daily' } = req.query;
         
@@ -28,13 +29,15 @@ router.get('/revenue', async (req, res) => {
                 startDate = new Date(now.setHours(0, 0, 0, 0));
         }
         
-        // Get all transactions in the period
+        // Get all transactions in the period for this company
         const transactions = await Transaction.find({
+            companyId: req.companyId,
             createdAt: { $gte: startDate }
         });
         
-        // Get all closed orders in the period and sum their travel expenses
+        // Get all closed orders in the period and sum their travel expenses for this company
         const closedOrders = await Order.find({
+            companyId: req.companyId,
             status: 'closed',
             closedAt: { $gte: startDate }
         });

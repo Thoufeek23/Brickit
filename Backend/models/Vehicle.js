@@ -19,7 +19,12 @@ const VehicleSchema = new mongoose.Schema({
             type: Date,
             default: Date.now
         }
-    }]
+    }],
+    companyId: {
+        type: String,
+        required: true,
+        index: true
+    }
 }, {
     timestamps: true
 });

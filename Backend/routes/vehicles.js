@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const Vehicle = require('../models/Vehicle');
+const auth = require('../middleware/auth');
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -35,9 +36,9 @@ const upload = multer({
 });
 
 // Get all vehicles
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
-        const vehicles = await Vehicle.find().sort({ createdAt: -1 });
+        const vehicles = await Vehicle.find({ companyId: req.companyId }).sort({ createdAt: -1 });
         res.json(vehicles);
     } catch (err) {
         console.error(err);
@@ -46,9 +47,9 @@ router.get('/', async (req, res) => {
 });
 
 // Get single vehicle
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth, async (req, res) => {
     try {
-        const vehicle = await Vehicle.findById(req.params.id);
+        const vehicle = await Vehicle.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!vehicle) return res.status(404).json({ msg: "Vehicle not found" });
         res.json(vehicle);
     } catch (err) {
@@ -58,12 +59,15 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create vehicle with multiple documents
-router.post('/', upload.array('documents', 10), async (req, res) => {
+router.post('/', auth, upload.array('documents', 10), async (req, res) => {
     try {
         const { registrationNumber, fcDue } = req.body;
         
         // Check if vehicle with this registration number already exists
-        const existingVehicle = await Vehicle.findOne({ registrationNumber: registrationNumber.toUpperCase() });
+        const existingVehicle = await Vehicle.findOne({ 
+            registrationNumber: registrationNumber.toUpperCase(),
+            companyId: req.companyId
+        });
         if (existingVehicle) {
             return res.status(400).json({ msg: "Vehicle with this registration number already exists" });
         }
@@ -78,7 +82,8 @@ router.post('/', upload.array('documents', 10), async (req, res) => {
         const newVehicle = new Vehicle({
             registrationNumber,
             fcDue: fcDue || undefined,
-            supportingDocuments
+            supportingDocuments,
+            companyId: req.companyId
         });
 
         const vehicle = await newVehicle.save();
@@ -90,17 +95,18 @@ router.post('/', upload.array('documents', 10), async (req, res) => {
 });
 
 // Update vehicle
-router.put('/:id', upload.array('documents', 10), async (req, res) => {
+router.put('/:id', auth, upload.array('documents', 10), async (req, res) => {
     try {
         const { registrationNumber, fcDue } = req.body;
         
-        let vehicle = await Vehicle.findById(req.params.id);
+        let vehicle = await Vehicle.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!vehicle) return res.status(404).json({ msg: "Vehicle not found" });
 
         // Check if registration number is being changed and if new one already exists
         if (registrationNumber && registrationNumber.toUpperCase() !== vehicle.registrationNumber) {
             const existingVehicle = await Vehicle.findOne({ 
                 registrationNumber: registrationNumber.toUpperCase(),
+                companyId: req.companyId,
                 _id: { $ne: req.params.id }
             });
             if (existingVehicle) {
@@ -131,9 +137,9 @@ router.put('/:id', upload.array('documents', 10), async (req, res) => {
 });
 
 // Delete a supporting document
-router.delete('/:id/documents/:docId', async (req, res) => {
+router.delete('/:id/documents/:docId', auth, async (req, res) => {
     try {
-        const vehicle = await Vehicle.findById(req.params.id);
+        const vehicle = await Vehicle.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!vehicle) return res.status(404).json({ msg: "Vehicle not found" });
 
         const document = vehicle.supportingDocuments.id(req.params.docId);
@@ -156,9 +162,9 @@ router.delete('/:id/documents/:docId', async (req, res) => {
 });
 
 // Delete vehicle
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
-        const vehicle = await Vehicle.findById(req.params.id);
+        const vehicle = await Vehicle.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!vehicle) return res.status(404).json({ msg: "Vehicle not found" });
 
         // Delete all associated documents
@@ -168,7 +174,7 @@ router.delete('/:id', async (req, res) => {
             }
         });
 
-        await Vehicle.findByIdAndDelete(req.params.id);
+        await Vehicle.findOneAndDelete({ _id: req.params.id, companyId: req.companyId });
         res.json({ msg: "Vehicle deleted" });
     } catch (err) {
         console.error(err);

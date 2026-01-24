@@ -8,6 +8,7 @@ const Transaction = require('../models/Transaction');
 const Order = require('../models/Order');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const auth = require('../middleware/auth');
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -26,9 +27,9 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 // Get all customers
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
-        const customers = await Customer.find().sort({ createdAt: -1 });
+        const customers = await Customer.find({ companyId: req.companyId }).sort({ createdAt: -1 });
         res.json(customers);
     } catch (err) {
         console.error(err);
@@ -37,9 +38,9 @@ router.get('/', async (req, res) => {
 });
 
 // Get single customer
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth, async (req, res) => {
     try {
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         res.json(customer);
     } catch (err) {
@@ -49,7 +50,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create customer
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     try {
         console.log('Received customer data:', req.body);
         
@@ -59,7 +60,8 @@ router.post('/', async (req, res) => {
             name,
             address,
             phone,
-            balance: 0
+            balance: 0,
+            companyId: req.companyId
         });
 
         await customer.save();
@@ -72,7 +74,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update customer
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const { name, address, phone } = req.body;
         
@@ -82,8 +84,8 @@ router.put('/:id', async (req, res) => {
             phone
         };
         
-        const customer = await Customer.findByIdAndUpdate(
-            req.params.id,
+        const customer = await Customer.findOneAndUpdate(
+            { _id: req.params.id, companyId: req.companyId },
             updateData,
             { new: true }
         );
@@ -97,13 +99,13 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete customer
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
-        const customer = await Customer.findByIdAndDelete(req.params.id);
+        const customer = await Customer.findOneAndDelete({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         // Delete all transactions for this customer
-        await Transaction.deleteMany({ customerId: req.params.id });
+        await Transaction.deleteMany({ customerId: req.params.id, companyId: req.companyId });
         
         res.json({ msg: "Customer deleted" });
     } catch (err) {
@@ -113,7 +115,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 // Verify pin
-router.post('/verify-pin', async (req, res) => {
+router.post('/verify-pin', auth, async (req, res) => {
     try {
         const { username, secretPin } = req.body;
         
@@ -131,7 +133,7 @@ router.post('/verify-pin', async (req, res) => {
 });
 
 // Pay customer (customer gives money to us - reduces their balance)
-router.post('/:id/pay', async (req, res) => {
+router.post('/:id/pay', auth, async (req, res) => {
     try {
         const { amount, username, secretPin } = req.body;
         
@@ -143,7 +145,7 @@ router.post('/:id/pay', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get customer and update balance
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         const balanceBefore = customer.balance;
@@ -154,6 +156,7 @@ router.post('/:id/pay', async (req, res) => {
         let remainingAmount = amount;
         const ordersWithBalance = await Order.find({ 
             customerId: customer._id,
+            companyId: req.companyId,
             balanceAmount: { $gt: 0 }
         }).sort({ date: 1 }); // Oldest orders first
         
@@ -183,6 +186,7 @@ router.post('/:id/pay', async (req, res) => {
             balanceBefore,
             balanceAfter: customer.balance,
             description: `Payment received from customer by ${user.name}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -195,7 +199,7 @@ router.post('/:id/pay', async (req, res) => {
 });
 
 // Receive from customer (we give money/credit to customer - increases their balance)
-router.post('/:id/receive', async (req, res) => {
+router.post('/:id/receive', auth, async (req, res) => {
     try {
         const { amount, username, secretPin } = req.body;
         
@@ -207,7 +211,7 @@ router.post('/:id/receive', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get customer and update balance
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         const balanceBefore = customer.balance;
@@ -222,6 +226,7 @@ router.post('/:id/receive', async (req, res) => {
             balanceBefore,
             balanceAfter: customer.balance,
             description: `Credit given to customer by ${user.name}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -234,9 +239,9 @@ router.post('/:id/receive', async (req, res) => {
 });
 
 // Get customer transactions
-router.get('/:id/transactions', async (req, res) => {
+router.get('/:id/transactions', auth, async (req, res) => {
     try {
-        const transactions = await Transaction.find({ customerId: req.params.id })
+        const transactions = await Transaction.find({ customerId: req.params.id, companyId: req.companyId })
             .sort({ createdAt: -1 })
             .populate('createdBy', 'name username');
         res.json(transactions);
@@ -247,7 +252,7 @@ router.get('/:id/transactions', async (req, res) => {
 });
 
 // Delete transaction
-router.delete('/:id/transactions/:transactionId', async (req, res) => {
+router.delete('/:id/transactions/:transactionId', auth, async (req, res) => {
     try {
         const { username, secretPin } = req.body;
         
@@ -259,11 +264,11 @@ router.delete('/:id/transactions/:transactionId', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get transaction
-        const transaction = await Transaction.findById(req.params.transactionId);
+        const transaction = await Transaction.findOne({ _id: req.params.transactionId, companyId: req.companyId });
         if (!transaction) return res.status(404).json({ msg: "Transaction not found" });
         
         // Get customer
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         // Reverse the transaction effect on balance
@@ -288,7 +293,7 @@ router.delete('/:id/transactions/:transactionId', async (req, res) => {
 });
 
 // Add order for customer
-router.post('/:id/orders', async (req, res) => {
+router.post('/:id/orders', auth, async (req, res) => {
     try {
         const { date, numberOfBricks, totalAmount, advancePaid, username, secretPin } = req.body;
         
@@ -300,7 +305,7 @@ router.post('/:id/orders', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get customer
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         const balanceAmount = totalAmount - advancePaid;
@@ -314,6 +319,7 @@ router.post('/:id/orders', async (req, res) => {
             advancePaid,
             balanceAmount,
             status: balanceAmount === 0 ? 'paid' : (advancePaid > 0 ? 'partial' : 'pending'),
+            companyId: req.companyId,
             createdBy: user._id
         });
         await order.save();
@@ -332,6 +338,7 @@ router.post('/:id/orders', async (req, res) => {
             balanceBefore,
             balanceAfter: customer.balance,
             description: `Order created: ${numberOfBricks} bricks, Total: ₹${totalAmount}, Advance: ₹${advancePaid}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -346,6 +353,7 @@ router.post('/:id/orders', async (req, res) => {
                 balanceBefore: customer.balance,
                 balanceAfter: customer.balance,
                 description: `Advance payment for order (${numberOfBricks} bricks)`,
+                companyId: req.companyId,
                 createdBy: user._id
             });
             await paymentTransaction.save();
@@ -359,9 +367,9 @@ router.post('/:id/orders', async (req, res) => {
 });
 
 // Get customer orders
-router.get('/:id/orders', async (req, res) => {
+router.get('/:id/orders', auth, async (req, res) => {
     try {
-        const orders = await Order.find({ customerId: req.params.id })
+        const orders = await Order.find({ customerId: req.params.id, companyId: req.companyId })
             .sort({ createdAt: -1 });
         res.json(orders);
     } catch (err) {
@@ -371,7 +379,7 @@ router.get('/:id/orders', async (req, res) => {
 });
 
 // Pay for specific order
-router.post('/:id/orders/:orderId/pay', async (req, res) => {
+router.post('/:id/orders/:orderId/pay', auth, async (req, res) => {
     try {
         const { amount, username, secretPin } = req.body;
         
@@ -383,10 +391,10 @@ router.post('/:id/orders/:orderId/pay', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get order and customer
-        const order = await Order.findById(req.params.orderId);
+        const order = await Order.findOne({ _id: req.params.orderId, companyId: req.companyId });
         if (!order) return res.status(404).json({ msg: "Order not found" });
         
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         // Check if payment amount is valid
@@ -413,6 +421,7 @@ router.post('/:id/orders/:orderId/pay', async (req, res) => {
             balanceBefore,
             balanceAfter: customer.balance,
             description: `Payment for order (${order.numberOfBricks} bricks) by ${user.name}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -425,7 +434,7 @@ router.post('/:id/orders/:orderId/pay', async (req, res) => {
 });
 
 // Update order
-router.put('/:id/orders/:orderId', async (req, res) => {
+router.put('/:id/orders/:orderId', auth, async (req, res) => {
     try {
         const { date, numberOfBricks, totalAmount, advancePaid, username, secretPin } = req.body;
         
@@ -437,7 +446,7 @@ router.put('/:id/orders/:orderId', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get order and customer
-        const order = await Order.findById(req.params.orderId);
+        const order = await Order.findOne({ _id: req.params.orderId, companyId: req.companyId });
         if (!order) return res.status(404).json({ msg: "Order not found" });
         
         // Prevent editing of closed/delivered orders
@@ -450,11 +459,11 @@ router.put('/:id/orders/:orderId', async (req, res) => {
             return res.status(400).json({ msg: "Cannot edit a fully paid order" });
         }
         
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         // Delete old order transactions
-        const oldTransactions = await Transaction.find({ orderId: req.params.orderId });
+        const oldTransactions = await Transaction.find({ orderId: req.params.orderId, companyId: req.companyId });
         for (const trans of oldTransactions) {
             // Reverse the transaction effect on balance
             if (trans.type === 'pay') {
@@ -463,7 +472,7 @@ router.put('/:id/orders/:orderId', async (req, res) => {
                 customer.balance -= trans.amount;
             }
         }
-        await Transaction.deleteMany({ orderId: req.params.orderId });
+        await Transaction.deleteMany({ orderId: req.params.orderId, companyId: req.companyId });
         
         // Update order
         order.date = date;
@@ -487,6 +496,7 @@ router.put('/:id/orders/:orderId', async (req, res) => {
             balanceBefore,
             balanceAfter: balanceBefore + parseFloat(totalAmount),
             description: `Order updated: ${numberOfBricks} bricks, Total: ₹${totalAmount}, Advance: ₹${advancePaid}`,
+            companyId: req.companyId,
             createdBy: user._id
         });
         await transaction.save();
@@ -501,6 +511,7 @@ router.put('/:id/orders/:orderId', async (req, res) => {
                 balanceBefore: balanceBefore + parseFloat(totalAmount),
                 balanceAfter: customer.balance,
                 description: `Advance payment for order (${numberOfBricks} bricks)`,
+                companyId: req.companyId,
                 createdBy: user._id
             });
             await paymentTransaction.save();
@@ -514,7 +525,7 @@ router.put('/:id/orders/:orderId', async (req, res) => {
 });
 
 // Delete order
-router.delete('/:id/orders/:orderId', async (req, res) => {
+router.delete('/:id/orders/:orderId', auth, async (req, res) => {
     try {
         const { username, secretPin } = req.body;
         
@@ -526,7 +537,7 @@ router.delete('/:id/orders/:orderId', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get order and customer
-        const order = await Order.findById(req.params.orderId);
+        const order = await Order.findOne({ _id: req.params.orderId, companyId: req.companyId });
         if (!order) return res.status(404).json({ msg: "Order not found" });
         
         // Prevent deletion of closed/delivered orders
@@ -539,11 +550,11 @@ router.delete('/:id/orders/:orderId', async (req, res) => {
             return res.status(400).json({ msg: "Cannot delete a fully paid order" });
         }
         
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         
         // Delete order transactions and reverse their effects
-        const orderTransactions = await Transaction.find({ orderId: req.params.orderId });
+        const orderTransactions = await Transaction.find({ orderId: req.params.orderId, companyId: req.companyId });
         for (const trans of orderTransactions) {
             // Reverse the transaction effect on balance
             if (trans.type === 'pay') {
@@ -552,11 +563,11 @@ router.delete('/:id/orders/:orderId', async (req, res) => {
                 customer.balance -= trans.amount;
             }
         }
-        await Transaction.deleteMany({ orderId: req.params.orderId });
+        await Transaction.deleteMany({ orderId: req.params.orderId, companyId: req.companyId });
         await customer.save();
         
         // Delete the order
-        await Order.findByIdAndDelete(req.params.orderId);
+        await Order.findOneAndDelete({ _id: req.params.orderId, companyId: req.companyId });
         
         res.json({ msg: "Order deleted", customer });
     } catch (err) {

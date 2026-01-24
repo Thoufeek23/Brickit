@@ -19,6 +19,7 @@ const EmployeeSchema = new mongoose.Schema({
     dateOfJoining: { type: Date, required: true },
     baseSalary: { type: Number, required: true },
     balance: { type: Number, default: 0 },
+    companyId: { type: String, required: true, index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     createdAt: { type: Date, default: Date.now }
 });

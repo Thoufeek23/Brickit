@@ -10,6 +10,7 @@ const TransactionSchema = new mongoose.Schema({
     balanceBefore: { type: Number, required: true },
     balanceAfter: { type: Number, required: true },
     description: { type: String },
+    companyId: { type: String, required: true, index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     createdAt: { type: Date, default: Date.now }
 });

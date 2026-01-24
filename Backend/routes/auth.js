@@ -4,6 +4,7 @@ const router = express.Router();
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { v4: uuidv4 } = require('uuid');
 
 router.post('/register', async (req, res) => {
     try {
@@ -18,12 +19,16 @@ router.post('/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
         const hashedPin = await bcrypt.hash(secretPin, salt);
 
+        // Generate unique company ID for this user
+        const companyId = uuidv4();
+
         // Save User
         user = new User({
             name,
             username,
             password: hashedPassword,
-            secretPin: hashedPin
+            secretPin: hashedPin,
+            companyId
         });
 
         await user.save();
@@ -31,9 +36,10 @@ router.post('/register', async (req, res) => {
         // Create JWT Token
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-        res.json({ token, user: { name, username } });
+        res.json({ token, user: { name, username, companyId } });
 
     } catch (err) {
+        console.error(err);
         res.status(500).send("Server Error");
     }
 });

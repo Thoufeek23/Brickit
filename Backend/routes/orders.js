@@ -6,11 +6,12 @@ const Employee = require('../models/Employee');
 const Transaction = require('../models/Transaction');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const auth = require('../middleware/auth');
 
 // Get all orders
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
-        const orders = await Order.find()
+        const orders = await Order.find({ companyId: req.companyId })
             .populate('customerId', 'name phone address')
             .populate('driver', 'name')
             .populate('assistingWorkers', 'name')
@@ -23,9 +24,9 @@ router.get('/', async (req, res) => {
 });
 
 // Get single order
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth, async (req, res) => {
     try {
-        const order = await Order.findById(req.params.id)
+        const order = await Order.findOne({ _id: req.params.id, companyId: req.companyId })
             .populate('customerId', 'name phone address')
             .populate('driver', 'name')
             .populate('assistingWorkers', 'name');
@@ -38,7 +39,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Schedule order
-router.put('/:id/schedule', async (req, res) => {
+router.put('/:id/schedule', auth, async (req, res) => {
     try {
         const { driver, assistingWorkers, scheduledDate, scheduledTime, username, secretPin } = req.body;
         
@@ -50,7 +51,7 @@ router.put('/:id/schedule', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get order
-        const order = await Order.findById(req.params.id);
+        const order = await Order.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!order) return res.status(404).json({ msg: "Order not found" });
         
         // Check if any workers are already scheduled on this date
@@ -59,6 +60,7 @@ router.put('/:id/schedule', async (req, res) => {
         // Find all orders scheduled on the same date that are not closed
         const ordersOnSameDay = await Order.find({
             _id: { $ne: req.params.id }, // Exclude current order
+            companyId: req.companyId,
             scheduledDate: {
                 $gte: new Date(scheduledDateOnly),
                 $lt: new Date(new Date(scheduledDateOnly).getTime() + 24 * 60 * 60 * 1000)
@@ -128,7 +130,7 @@ router.put('/:id/schedule', async (req, res) => {
 });
 
 // Close order
-router.put('/:id/close', async (req, res) => {
+router.put('/:id/close', auth, async (req, res) => {
     try {
         const { travelExpenses, paymentReceived, paymentComment, username, secretPin } = req.body;
         
@@ -140,7 +142,7 @@ router.put('/:id/close', async (req, res) => {
         if (!isPinMatch) return res.status(400).json({ msg: "Invalid secret pin" });
         
         // Get order
-        const order = await Order.findById(req.params.id);
+        const order = await Order.findOne({ _id: req.params.id, companyId: req.companyId });
         if (!order) return res.status(404).json({ msg: "Order not found" });
         
         // Update order
@@ -177,6 +179,7 @@ router.put('/:id/close', async (req, res) => {
                     balanceBefore,
                     balanceAfter: customer.balance,
                     description: `Payment for order (${order.numberOfBricks} bricks) - ${paymentComment || 'Order closed'}`,
+                    companyId: req.companyId,
                     createdBy: user._id
                 });
                 await transaction.save();
