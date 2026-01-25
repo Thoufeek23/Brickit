@@ -79,7 +79,7 @@ router.get('/revenue', auth, async (req, res) => {
         });
         
     } catch (err) {
-        console.error('Error fetching analytics:', err);
+
         res.status(500).json({ msg: 'Server error' });
     }
 });

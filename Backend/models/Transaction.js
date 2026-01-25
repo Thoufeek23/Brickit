@@ -5,7 +5,7 @@ const TransactionSchema = new mongoose.Schema({
     customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop' },
     orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' },
-    type: { type: String, enum: ['pay', 'receive', 'salary'], required: true },
+    type: { type: String, enum: ['pay', 'receive', 'salary', 'purchase', 'payment'], required: true },
     amount: { type: Number, required: true },
     balanceBefore: { type: Number, required: true },
     balanceAfter: { type: Number, required: true },

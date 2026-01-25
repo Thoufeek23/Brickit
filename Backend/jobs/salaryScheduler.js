@@ -39,10 +39,10 @@ const monthlySalaryCron = cron.schedule('1 0 1 * *', async () => {
             }
         }
         
-        console.log(`✨ Monthly salary job completed!`);
-        console.log(`   Success: ${successCount} employees`);
+        
+        
         if (errorCount > 0) {
-            console.log(`   Errors: ${errorCount} employees`);
+            
         }
     } catch (err) {
         console.error('❌ Error in monthly salary job:', err);

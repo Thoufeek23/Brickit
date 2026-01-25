@@ -18,7 +18,7 @@ router.get('/', auth, async (req, res) => {
             .sort({ date: 1 });
         res.json(orders);
     } catch (err) {
-        console.error(err);
+
         res.status(500).json({ msg: "Server Error" });
     }
 });
@@ -33,7 +33,7 @@ router.get('/:id', auth, async (req, res) => {
         if (!order) return res.status(404).json({ msg: "Order not found" });
         res.json(order);
     } catch (err) {
-        console.error(err);
+
         res.status(500).json({ msg: "Server Error" });
     }
 });
@@ -124,7 +124,6 @@ router.put('/:id/schedule', auth, async (req, res) => {
         
         res.json(order);
     } catch (err) {
-        console.error(err);
         res.status(500).json({ msg: "Server Error" });
     }
 });
@@ -193,7 +192,6 @@ router.put('/:id/close', auth, async (req, res) => {
         
         res.json(order);
     } catch (err) {
-        console.error(err);
         res.status(500).json({ msg: "Server Error" });
     }
 });

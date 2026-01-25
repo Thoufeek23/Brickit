@@ -15,11 +15,25 @@ const Login = ({ onForgotPassword, onLogin }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        
+        // Validate password length
+        if (formData.password.length <= 6) {
+            setError('Password must be more than 6 characters');
+            return;
+        }
+        
         setLoading(true);
         try {
             const res = await axios.post(`${API_URL}/api/auth/login`, formData);
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
+            
+            // Check if first login is required
+            if (res.data.isFirstLogin) {
+                localStorage.setItem('isFirstLogin', 'true');
+                localStorage.setItem('tempUsername', formData.username);
+            }
+            
             onLogin(res.data.user);
         } catch (err) {
             const errorMsg = err.response?.data?.msg || err.message || 'Login failed. Please make sure the backend is running.';

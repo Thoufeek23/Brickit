@@ -1,0 +1,551 @@
+.super-admin-container {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.super-admin-header {
+    margin-bottom: 30px;
+}
+
+.super-admin-header .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.super-admin-header h1 {
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.super-admin-header p {
+    color: #666;
+    font-size: 14px;
+}
+
+.super-admin-header .logout-btn {
+    background: #f44336;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.3s ease;
+}
+
+.super-admin-header .logout-btn:hover {
+    background: #da190b;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.admin-tabs .tab {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.admin-tabs .tab:hover:not(:disabled) {
+    color: #4CAF50;
+}
+
+.admin-tabs .tab.active {
+    color: #4CAF50;
+    border-bottom-color: #4CAF50;
+    font-weight: 500;
+}
+
+.admin-tabs .tab:disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    color: #333;
+    font-size: 24px;
+}
+
+.add-btn, .back-btn {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.3s ease;
+}
+
+.add-btn:hover, .back-btn:hover {
+    background: #45a049;
+}
+
+.back-btn {
+    background: #757575;
+}
+
+.back-btn:hover {
+    background: #616161;
+}
+
+.companies-table, .employees-table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f5f5f5;
+}
+
+th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+td {
+    padding: 16px;
+    border-bottom: 1px solid #e0e0e0;
+    color: #666;
+}
+
+tbody tr:hover {
+    background: #fafafa;
+}
+
+.company-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.company-id {
+    font-family: monospace;
+    font-size: 12px;
+    color: #999;
+}
+
+.status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.status.active {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status.inactive {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.status.approved {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status.pending {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.role {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.role.company_admin {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.role.user {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.view-btn, .make-admin-btn {
+    background: #2196F3;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.3s ease;
+    margin-right: 5px;
+}
+
+.view-btn:hover {
+    background: #1976D2;
+}
+
+.make-admin-btn {
+    background: #FF9800;
+}
+
+.make-admin-btn:hover:not(:disabled) {
+    background: #F57C00;
+}
+
+.make-admin-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.edit-btn {
+    background: #9C27B0;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.3s ease;
+    margin-right: 5px;
+}
+
+.edit-btn:hover {
+    background: #7B1FA2;
+}
+
+.delete-btn {
+    background: #f44336;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.3s ease;
+}
+
+.delete-btn:hover:not(:disabled) {
+    background: #da190b;
+}
+
+.delete-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    color: #333;
+    font-size: 20px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #333;
+    background: white;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: #999;
+    font-size: 12px;
+}
+
+.submit-btn {
+    width: 100%;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background 0.3s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #45a049;
+}
+
+.submit-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.error-message {
+    background: #ffebee;
+    color: #c62828;
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+    .super-admin-container {
+        padding: 15px;
+    }
+
+    .companies-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .companies-table {
+        min-width: 800px;
+    }
+
+    .employees-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .employees-table {
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 768px) {
+    .super-admin-container {
+        padding: 15px;
+    }
+
+    .super-admin-header .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .super-admin-header h1 {
+        font-size: 24px;
+    }
+
+    .super-admin-header .logout-btn {
+        width: 100%;
+    }
+
+    .admin-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 5px;
+    }
+
+    .admin-tabs .tab {
+        white-space: nowrap;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .section-header h2 {
+        font-size: 22px;
+    }
+
+    .add-company-btn,
+    .back-btn {
+        width: 100%;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header h3 {
+        font-size: 20px;
+    }
+
+    .companies-table-wrapper,
+    .employees-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .companies-table,
+    .employees-table {
+        min-width: 600px;
+    }
+
+    .companies-table td,
+    .companies-table th,
+    .employees-table td,
+    .employees-table th {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .view-btn,
+    .edit-btn,
+    .delete-btn,
+    .make-admin-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        margin-right: 5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .super-admin-container {
+        padding: 10px;
+    }
+
+    .super-admin-header h1 {
+        font-size: 20px;
+    }
+
+    .super-admin-header p {
+        font-size: 13px;
+    }
+
+    .admin-tabs .tab {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .section-header h2 {
+        font-size: 20px;
+    }
+
+    .modal-content {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .modal-header {
+        padding-bottom: 15px;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .submit-btn {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .companies-table,
+    .employees-table {
+        font-size: 12px;
+    }
+}

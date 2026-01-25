@@ -57,7 +57,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             const res = await api.get(`/api/customers/${customer._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
-            console.error('Error fetching transactions:', err);
+            
         }
     };
 
@@ -66,7 +66,7 @@ const CustomerDetail = ({ customer, onBack, user }) => {
             const res = await api.get(`/api/customers/${customer._id}/orders`);
             setOrders(res.data);
         } catch (err) {
-            console.error('Error fetching orders:', err);
+            
         }
     };
 

@@ -4,7 +4,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './EmployeeDetail.css';
 
-const EmployeeDetail = ({ employee, onBack, user }) => {
+const EmployeeDetail = ({ employee, onBack, user, readOnly = false }) => {
     const [employeeData, setEmployeeData] = useState(employee);
     const [transactions, setTransactions] = useState([]);
     const [showPinModal, setShowPinModal] = useState(false);
@@ -37,7 +37,7 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
             const res = await api.get(`/api/employees/${employee._id}/transactions`);
             setTransactions(res.data);
         } catch (err) {
-            console.error('Error fetching transactions:', err);
+            
         }
     };
 
@@ -211,14 +211,16 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                             </div>
                         )}
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                        <button className="edit-btn" onClick={() => setShowEditModal(true)}>
-                            Edit Details
-                        </button>
-                        <button className="delete-btn" onClick={() => setShowDeleteModal(true)}>
-                            🗑️ Delete
-                        </button>
-                    </div>
+                    {!readOnly && (
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button className="edit-btn" onClick={() => setShowEditModal(true)}>
+                                Edit Details
+                            </button>
+                            <button className="delete-btn" onClick={() => setShowDeleteModal(true)}>
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    )}
                 </div>
                 <div className="detail-right">
                     <div className={`balance-card ${employeeData.balance > 0 ? 'positive' : 'negative'}`}>
@@ -228,14 +230,16 @@ const EmployeeDetail = ({ employee, onBack, user }) => {
                 </div>
             </div>
 
-            <div className="action-buttons">
-                <button className="action-btn pay-btn" onClick={() => handleTransaction('pay')}>
-                    💸 Pay Employee
-                </button>
-                <button className="action-btn receive-btn" onClick={() => handleTransaction('receive')}>
-                    💰 Receive Payment
-                </button>
-            </div>
+            {!readOnly && (
+                <div className="action-buttons">
+                    <button className="action-btn pay-btn" onClick={() => handleTransaction('pay')}>
+                        💸 Pay Employee
+                    </button>
+                    <button className="action-btn receive-btn" onClick={() => handleTransaction('receive')}>
+                        💰 Receive Payment
+                    </button>
+                </div>
+            )}
 
             <div className="transactions-section">
                 <div className="transactions-header">

@@ -33,6 +33,15 @@ const Customers = ({ user }) => {
         e.preventDefault();
         setLoading(true);
         setError('');
+        
+        // Validate phone number is exactly 10 digits
+        const phoneDigits = formData.phone.replace(/\D/g, '');
+        if (phoneDigits.length !== 10) {
+            setError('Phone number must be exactly 10 digits');
+            setLoading(false);
+            return;
+        }
+        
         try {
             const response = await api.post('/api/customers', formData);
             

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../api';
 import './Orders.css';
 
-const Orders = ({ user }) => {
+const Orders = ({ user, showOnlyMyOrders = false }) => {
     const [orders, setOrders] = useState([]);
     const [employees, setEmployees] = useState([]);
     const [selectedOrder, setSelectedOrder] = useState(null);
@@ -25,29 +25,39 @@ const Orders = ({ user }) => {
         paymentComment: ''
     });
 
-    useEffect(() => {
-        fetchOrders();
-        fetchEmployees();
-    }, []);
-
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         try {
             const res = await api.get(`/api/orders`);
-            setOrders(res.data);
+            let fetchedOrders = res.data;
+            
+            // Filter orders for regular employees - only show orders assigned to them
+            if (showOnlyMyOrders && user.employeeId) {
+                fetchedOrders = fetchedOrders.filter(order => {
+                    const driverId = order.driver?._id || order.driver;
+                    const assistingWorkerIds = order.assistingWorkers?.map(w => w._id || w) || [];
+                    return driverId === user.employeeId || assistingWorkerIds.includes(user.employeeId);
+                });
+            }
+            
+            setOrders(fetchedOrders);
         } catch (err) {
-            console.error('Error fetching orders:', err);
             setError('Failed to load orders');
         }
-    };
+    }, [showOnlyMyOrders, user.employeeId]);
 
-    const fetchEmployees = async () => {
+    const fetchEmployees = useCallback(async () => {
         try {
             const res = await api.get(`/api/employees`);
             setEmployees(res.data);
         } catch (err) {
-            console.error('Error fetching employees:', err);
+            
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        fetchOrders();
+        fetchEmployees();
+    }, [fetchOrders, fetchEmployees]);
 
     const handleCardClick = (order) => {
         setSelectedOrder(order);

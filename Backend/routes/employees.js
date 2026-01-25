@@ -31,7 +31,7 @@ router.get('/', auth, async (req, res) => {
         const employees = await Employee.find({ companyId: req.companyId }).sort({ createdAt: -1 });
         res.json(employees);
     } catch (err) {
-        console.error(err);
+
         res.status(500).json({ msg: "Server Error" });
     }
 });
@@ -77,6 +77,18 @@ router.post('/', auth, upload.array('supportingDocuments', 10), async (req, res)
         res.json(employee);
     } catch (err) {
         console.error(err);
+        
+        // Handle validation errors
+        if (err.name === 'ValidationError') {
+            const messages = Object.values(err.errors).map(e => e.message);
+            return res.status(400).json({ msg: messages.join(', ') });
+        }
+        
+        // Handle duplicate name error
+        if (err.code === 11000) {
+            return res.status(400).json({ msg: 'An employee with this name already exists in your company' });
+        }
+        
         res.status(500).json({ msg: "Server Error" });
     }
 });
@@ -110,13 +122,25 @@ router.put('/:id', auth, upload.array('supportingDocuments', 10), async (req, re
         const employee = await Employee.findOneAndUpdate(
             { _id: req.params.id, companyId: req.companyId },
             updateData,
-            { new: true }
+            { new: true, runValidators: true }
         );
 
         if (!employee) return res.status(404).json({ msg: "Employee not found" });
         res.json(employee);
     } catch (err) {
         console.error(err);
+        
+        // Handle validation errors
+        if (err.name === 'ValidationError') {
+            const messages = Object.values(err.errors).map(e => e.message);
+            return res.status(400).json({ msg: messages.join(', ') });
+        }
+        
+        // Handle duplicate name error
+        if (err.code === 11000) {
+            return res.status(400).json({ msg: 'An employee with this name already exists in your company' });
+        }
+        
         res.status(500).json({ msg: "Server Error" });
     }
 });

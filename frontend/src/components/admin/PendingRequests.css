@@ -1,0 +1,153 @@
+.pending-requests-container {
+    padding: 20px;
+}
+
+.pending-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.pending-header h2 {
+    color: #333;
+    font-size: 24px;
+}
+
+.pending-count {
+    background: #FF9800;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.no-requests {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    background: white;
+    border-radius: 8px;
+}
+
+.requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.request-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: box-shadow 0.3s ease;
+}
+
+.request-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.request-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    font-weight: bold;
+}
+
+.user-details h3 {
+    color: #333;
+    margin: 0 0 5px 0;
+    font-size: 18px;
+}
+
+.username {
+    color: #666;
+    margin: 0 0 5px 0;
+    font-size: 14px;
+}
+
+.request-date {
+    color: #999;
+    margin: 0;
+    font-size: 12px;
+}
+
+.request-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.approve-btn, .reject-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.approve-btn {
+    background: #4CAF50;
+    color: white;
+}
+
+.approve-btn:hover:not(:disabled) {
+    background: #45a049;
+}
+
+.reject-btn {
+    background: #f44336;
+    color: white;
+}
+
+.reject-btn:hover:not(:disabled) {
+    background: #da190b;
+}
+
+.approve-btn:disabled, .reject-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.error-message {
+    background: #ffebee;
+    color: #c62828;
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .request-card {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .request-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .approve-btn, .reject-btn {
+        flex: 1;
+    }
+}

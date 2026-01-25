@@ -15,6 +15,7 @@ const vehicleRoutes = require('./routes/vehicles');
 const shopRoutes = require('./routes/shops');
 const analyticsRoutes = require('./routes/analytics');
 const orderRoutes = require('./routes/orders');
+const companyRoutes = require('./routes/companies');
 
 // Import and start the salary scheduler
 const { monthlySalaryCron } = require('./jobs/salaryScheduler');
@@ -22,11 +23,11 @@ const { monthlySalaryCron } = require('./jobs/salaryScheduler');
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
-    console.log("MongoDB Connected");
-    console.log("🤖 Automated monthly salary scheduler is active");
-    console.log("📅 Salaries will be added automatically on the 1st of every month at 00:01");
+    
+    
+    
   })
-  .catch(err => console.log(err));
+  .catch(err => );
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -36,6 +37,7 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/shops', shopRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/companies', companyRoutes);
 
 // Health check route
 app.get('/', (req, res) => {
@@ -43,4 +45,4 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => );

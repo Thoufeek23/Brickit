@@ -52,7 +52,6 @@ router.get('/:id', auth, async (req, res) => {
 // Create customer
 router.post('/', auth, async (req, res) => {
     try {
-        console.log('Received customer data:', req.body);
         
         const { name, address, phone } = req.body;
 
@@ -65,10 +64,21 @@ router.post('/', auth, async (req, res) => {
         });
 
         await customer.save();
-        console.log('Customer saved successfully:', customer._id);
         res.json(customer);
     } catch (err) {
         console.error('Error creating customer:', err);
+        
+        // Handle validation errors
+        if (err.name === 'ValidationError') {
+            const messages = Object.values(err.errors).map(e => e.message);
+            return res.status(400).json({ msg: messages.join(', ') });
+        }
+        
+        // Handle duplicate name error
+        if (err.code === 11000) {
+            return res.status(400).json({ msg: 'A customer with this name already exists in your company' });
+        }
+        
         res.status(500).json({ msg: err.message || "Server Error" });
     }
 });
@@ -87,13 +97,25 @@ router.put('/:id', auth, async (req, res) => {
         const customer = await Customer.findOneAndUpdate(
             { _id: req.params.id, companyId: req.companyId },
             updateData,
-            { new: true }
+            { new: true, runValidators: true }
         );
 
         if (!customer) return res.status(404).json({ msg: "Customer not found" });
         res.json(customer);
     } catch (err) {
         console.error(err);
+        
+        // Handle validation errors
+        if (err.name === 'ValidationError') {
+            const messages = Object.values(err.errors).map(e => e.message);
+            return res.status(400).json({ msg: messages.join(', ') });
+        }
+        
+        // Handle duplicate name error
+        if (err.code === 11000) {
+            return res.status(400).json({ msg: 'A customer with this name already exists in your company' });
+        }
+        
         res.status(500).json({ msg: "Server Error" });
     }
 });

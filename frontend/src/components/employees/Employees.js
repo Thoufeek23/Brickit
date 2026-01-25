@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../api';
 import './Employees.css';
 import EmployeeDetail from './EmployeeDetail';
 
-const Employees = ({ user }) => {
+const Employees = ({ user, showOnlyMyProfile = false }) => {
     const [employees, setEmployees] = useState([]);
+    const [pendingUsers] = useState([]);
+    const [, setPendingRequests] = useState([]);
     const [selectedEmployee, setSelectedEmployee] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
+    const [selectedPendingUser, setSelectedPendingUser] = useState(null);
     const [formData, setFormData] = useState({
         name: '',
         address: '',
@@ -20,46 +23,103 @@ const Employees = ({ user }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        fetchEmployees();
-    }, []);
+    const fetchMyProfile = useCallback(async () => {
+        try {
+            const res = await api.get(`/api/employees/${user.employeeId}`);
+            setSelectedEmployee(res.data);
+        } catch (err) {
+            
+            setError('Unable to load your profile');
+        }
+    }, [user.employeeId]);
 
-    const fetchEmployees = async () => {
+    const fetchEmployees = useCallback(async () => {
         try {
             const res = await api.get('/api/employees');
             setEmployees(res.data);
         } catch (err) {
-            console.error('Error fetching employees:', err);
+            
             // Don't show error on initial load
         }
-    };
+    }, []);
+
+    const fetchPendingRequests = useCallback(async () => {
+        try {
+            const res = await api.get('/api/companies/pending-requests');
+            setPendingRequests(res.data);
+        } catch (err) {
+            
+        }
+    }, []);
+
+    useEffect(() => {
+        if (showOnlyMyProfile && user.employeeId) {
+            // Fetch only the current user's employee record
+            fetchMyProfile();
+        } else {
+            fetchEmployees();
+            if (user.role === 'company_admin') {
+                fetchPendingRequests();
+            }
+        }
+    }, [showOnlyMyProfile, user.employeeId, fetchMyProfile, fetchEmployees, fetchPendingRequests, user.role]);
 
     const handleAddEmployee = async (e) => {
         e.preventDefault();
         setLoading(true);
         setError('');
+        
+        // Validate phone number is exactly 10 digits
+        const phoneDigits = formData.phone.replace(/\D/g, '');
+        if (phoneDigits.length !== 10) {
+            setError('Phone number must be exactly 10 digits');
+            setLoading(false);
+            return;
+        }
+        
         try {
-            const formDataToSend = new FormData();
-            formDataToSend.append('name', formData.name);
-            formDataToSend.append('address', formData.address);
-            formDataToSend.append('phone', formData.phone);
-            formDataToSend.append('type', formData.type);
-            if (formData.type === 'Custom') {
-                formDataToSend.append('customType', formData.customType);
-            }
-            formDataToSend.append('dateOfJoining', formData.dateOfJoining);
-            formDataToSend.append('baseSalary', formData.baseSalary);
-            
-            // Append all documents
-            documents.forEach((doc) => {
-                formDataToSend.append('documents', doc);
-            });
+            // Check if this is approving a pending user
+            if (selectedPendingUser) {
+                const employeeData = {
+                    name: formData.name,
+                    address: formData.address,
+                    phone: formData.phone,
+                    type: formData.type,
+                    customType: formData.type === 'Custom' ? formData.customType : undefined,
+                    dateOfJoining: formData.dateOfJoining,
+                    baseSalary: formData.baseSalary
+                };
 
-            const response = await api.post('/api/employees', formDataToSend, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+                await api.post('/api/companies/approve-and-create-employee', {
+                    userId: selectedPendingUser._id,
+                    employeeData
+                });
+
+                setSelectedPendingUser(null);
+                fetchPendingRequests();
+            } else {
+                // Regular employee add
+                const formDataToSend = new FormData();
+                formDataToSend.append('name', formData.name);
+                formDataToSend.append('address', formData.address);
+                formDataToSend.append('phone', formData.phone);
+                formDataToSend.append('type', formData.type);
+                if (formData.type === 'Custom') {
+                    formDataToSend.append('customType', formData.customType);
+                }
+                formDataToSend.append('dateOfJoining', formData.dateOfJoining);
+                formDataToSend.append('baseSalary', formData.baseSalary);
+                
+                // Append all documents
+                documents.forEach((doc) => {
+                    formDataToSend.append('documents', doc);
+                });
+
+                await api.post('/api/employees', formDataToSend, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                });
+            }
             
-            console.log('Employee added successfully:', response.data);
             setShowAddModal(false);
             setFormData({ name: '', address: '', phone: '', type: '', customType: '', dateOfJoining: '', baseSalary: '' });
             setDocuments([]);
@@ -73,16 +133,64 @@ const Employees = ({ user }) => {
         }
     };
 
+    const handleApprovePendingUser = (pendingUser) => {
+        setSelectedPendingUser(pendingUser);
+        setFormData({
+            name: pendingUser.name,
+            address: '',
+            phone: '',
+            type: '',
+            customType: '',
+            dateOfJoining: '',
+            baseSalary: ''
+        });
+        setShowAddModal(true);
+    };
+
+    const handleRejectPendingUser = async (userId) => {
+        if (!window.confirm('Are you sure you want to reject this user?')) {
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await api.post('/api/companies/approve-user', { userId, action: 'reject' });
+            fetchPendingRequests();
+        } catch (err) {
+
+            alert(err.response?.data?.msg || 'Failed to reject user');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     if (selectedEmployee) {
         return (
             <EmployeeDetail 
                 employee={selectedEmployee} 
                 onBack={() => {
                     setSelectedEmployee(null);
-                    fetchEmployees();
+                    if (!showOnlyMyProfile) {
+                        fetchEmployees();
+                    }
                 }}
                 user={user}
+                readOnly={showOnlyMyProfile}
             />
+        );
+    }
+
+    // If showing only profile and no employee selected, show empty state
+    if (showOnlyMyProfile && !selectedEmployee) {
+        return (
+            <div className="employees-container">
+                <div className="employees-header">
+                    <h2>My Profile</h2>
+                </div>
+                <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8' }}>
+                    <p>Your employee profile is loading...</p>
+                </div>
+            </div>
         );
     }
 
@@ -90,10 +198,56 @@ const Employees = ({ user }) => {
         <div className="employees-container">
             <div className="employees-header">
                 <h2>Employees</h2>
-                <button className="add-btn" onClick={() => setShowAddModal(true)}>
-                    + Add Employee
-                </button>
+                {!showOnlyMyProfile && (
+                    <button className="add-btn" onClick={() => {
+                        setSelectedPendingUser(null);
+                        setFormData({ name: '', address: '', phone: '', type: '', customType: '', dateOfJoining: '', baseSalary: '' });
+                        setShowAddModal(true);
+                    }}>
+                        + Add Employee
+                    </button>
+                )}
             </div>
+
+            {!showOnlyMyProfile && user.role === 'company_admin' && pendingUsers.length > 0 && (
+                <div className="pending-requests-section">
+                    <h3>Pending Join Requests ({pendingUsers.length})</h3>
+                    <div className="pending-users-list">
+                        {pendingUsers.map((pendingUser) => (
+                            <div key={pendingUser._id} className="pending-user-card">
+                                <div className="pending-user-info">
+                                    <div className="pending-user-avatar">
+                                        {pendingUser.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div className="pending-user-details">
+                                        <h4>{pendingUser.name}</h4>
+                                        <p className="pending-username">@{pendingUser.username}</p>
+                                        <p className="pending-date">
+                                            Requested: {new Date(pendingUser.createdAt).toLocaleDateString()}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="pending-user-actions">
+                                    <button
+                                        className="approve-btn-small"
+                                        onClick={() => handleApprovePendingUser(pendingUser)}
+                                        disabled={loading}
+                                    >
+                                        ✓ Approve & Add Details
+                                    </button>
+                                    <button
+                                        className="reject-btn-small"
+                                        onClick={() => handleRejectPendingUser(pendingUser._id)}
+                                        disabled={loading}
+                                    >
+                                        ✗ Reject
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             <div className="employees-grid">
                 {employees.map((employee) => (
@@ -116,12 +270,23 @@ const Employees = ({ user }) => {
             </div>
 
             {showAddModal && (
-                <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+                <div className="modal-overlay" onClick={() => {
+                    setShowAddModal(false);
+                    setSelectedPendingUser(null);
+                }}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h3>Add New Employee</h3>
-                            <button className="close-btn" onClick={() => setShowAddModal(false)}>×</button>
+                            <h3>{selectedPendingUser ? `Approve ${selectedPendingUser.name} & Add Employee Details` : 'Add New Employee'}</h3>
+                            <button className="close-btn" onClick={() => {
+                                setShowAddModal(false);
+                                setSelectedPendingUser(null);
+                            }}>×</button>
                         </div>
+                        {selectedPendingUser && (
+                            <div className="approval-notice">
+                                <p>✓ This will approve <strong>@{selectedPendingUser.username}</strong> and create their employee record.</p>
+                            </div>
+                        )}
                         <form onSubmit={handleAddEmployee}>
                             <div className="form-group">
                                 <label>Name *</label>

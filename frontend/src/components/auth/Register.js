@@ -18,6 +18,19 @@ const Register = ({ onRegister }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        
+        // Validate password length
+        if (formData.password.length <= 6) {
+            setError('Password must be more than 6 characters');
+            return;
+        }
+        
+        // Validate PIN is exactly 4 digits
+        if (formData.secretPin.length !== 4) {
+            setError('PIN must be exactly 4 digits');
+            return;
+        }
+        
         setLoading(true);
         try {
             const res = await axios.post(`${API_URL}/api/auth/register`, formData);

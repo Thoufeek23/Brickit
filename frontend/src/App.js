@@ -3,7 +3,10 @@ import { useState, useEffect } from 'react';
 import Register from './components/auth/Register';
 import Login from './components/auth/Login';
 import ForgotPassword from './components/auth/ForgotPassword';
+import ChangeCredentials from './components/auth/ChangeCredentials';
 import Home from './components/home/Home';
+import CompanySelection from './components/companies/CompanySelection';
+import SuperAdmin from './components/admin/SuperAdmin';
 
 function App() {
   const [currentView, setCurrentView] = useState('login'); // 'login', 'register', 'forgot'
@@ -34,7 +37,66 @@ function App() {
   };
 
   if (isAuthenticated) {
-    return <Home user={user} onLogout={handleLogout} />;
+    // Check if first login credential change is required
+    const isFirstLogin = localStorage.getItem('isFirstLogin') === 'true';
+    const tempUsername = localStorage.getItem('tempUsername');
+    
+    if (isFirstLogin && tempUsername) {
+      return (
+        <ChangeCredentials 
+          oldUsername={tempUsername}
+          onSuccess={() => {
+            localStorage.removeItem('isFirstLogin');
+            localStorage.removeItem('tempUsername');
+            // Refresh user data
+            const updatedUser = JSON.parse(localStorage.getItem('user'));
+            setUser(updatedUser);
+            window.location.reload(); // Refresh to show correct view
+          }}
+        />
+      );
+    }
+    
+    // Super admin (Thoufeek23) gets special dashboard
+    if (user.role === 'super_admin') {
+      return <SuperAdmin user={user} onLogout={handleLogout} />;
+    }
+    
+    // Users with approved status can access the main app
+    if (user.approvalStatus === 'approved' && user.companyId) {
+      return <Home user={user} onLogout={handleLogout} />;
+    }
+    
+    // Pending users see company selection or waiting message
+    if (user.approvalStatus === 'pending') {
+      return <CompanySelection user={user} onLogout={handleLogout} />;
+    }
+    
+    // Rejected users see error message
+    if (user.approvalStatus === 'rejected') {
+      return (
+        <div className="App">
+          <div style={{ padding: '40px', textAlign: 'center', color: '#c62828' }}>
+            <h2>Access Denied</h2>
+            <p>Your request to join a company has been rejected.</p>
+            <button 
+              onClick={handleLogout}
+              style={{
+                marginTop: '20px',
+                padding: '12px 30px',
+                background: '#4CAF50',
+                color: 'white',
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer'
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      );
+    }
   }
 
   return (

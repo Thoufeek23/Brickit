@@ -11,7 +11,13 @@ const CustomerSchema = new mongoose.Schema({
     },
     phone: {
         type: String,
-        required: true
+        required: true,
+        validate: {
+            validator: function(v) {
+                return v && v.replace(/\D/g, '').length === 10;
+            },
+            message: 'Phone number must be exactly 10 digits'
+        }
     },
     balance: {
         type: Number,
@@ -25,5 +31,8 @@ const CustomerSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
+
+// Ensure name is unique per company
+CustomerSchema.index({ name: 1, companyId: 1 }, { unique: true });
 
 module.exports = mongoose.model('Customer', CustomerSchema);

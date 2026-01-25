@@ -14,14 +14,46 @@ const Home = ({ user, onLogout }) => {
     const [loading, setLoading] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-    const menuItems = [
-        { name: 'Revenue', icon: '💰' },
-        { name: 'Employees', icon: '👥' },
-        { name: 'Customers', icon: '👤' },
-        { name: 'Orders', icon: '📦' },
-        { name: 'Shop', icon: '🏪' },
-        { name: 'Vehicle', icon: '🚗' }
-    ];
+    // Role-based access control based on employee type
+    const isManager = user?.employeeType === 'Manager';
+    const isCompanyAdmin = user?.role === 'company_admin';
+    const isRegularEmployee = user?.employeeType && user.employeeType !== 'Manager';
+
+    // Define menu items based on user role
+    const getMenuItems = () => {
+        // Company admins and managers see everything except Revenue (only for managers)
+        if (isCompanyAdmin) {
+            return [
+                { name: 'Orders', icon: '📦' },
+                { name: 'Revenue', icon: '💰' },
+                { name: 'Employees', icon: '👥' },
+                { name: 'Customers', icon: '👤' },
+                { name: 'Shop', icon: '🏪' },
+                { name: 'Vehicle', icon: '🚗' }
+            ];
+        } else if (isManager) {
+            return [
+                { name: 'Orders', icon: '📦' },
+                { name: 'Employees', icon: '👥' },
+                { name: 'Customers', icon: '👤' },
+                { name: 'Shop', icon: '🏪' },
+                { name: 'Vehicle', icon: '🚗' }
+            ];
+        } else if (isRegularEmployee) {
+            // Regular employees can only see their employee card and orders
+            return [
+                { name: 'My Orders', icon: '📦' },
+                { name: 'My Profile', icon: '👤' }
+            ];
+        }
+        
+        // Default - should not happen
+        return [
+            { name: 'Orders', icon: '📦' }
+        ];
+    };
+
+    const menuItems = getMenuItems();
 
     const fetchAnalytics = async () => {
         setLoading(true);
@@ -29,7 +61,7 @@ const Home = ({ user, onLogout }) => {
             const res = await api.get(`/api/analytics/revenue?period=${period}`);
             setAnalytics(res.data);
         } catch (err) {
-            console.error('Error fetching analytics:', err);
+            
         } finally {
             setLoading(false);
         }
@@ -168,11 +200,17 @@ const Home = ({ user, onLogout }) => {
                         {activeMenu === 'Employees' && (
                             <Employees user={user} />
                         )}
+                        {activeMenu === 'My Profile' && (
+                            <Employees user={user} showOnlyMyProfile={true} />
+                        )}
                         {activeMenu === 'Customers' && (
                             <Customers user={user} />
                         )}
                         {activeMenu === 'Orders' && (
                             <Orders user={user} />
+                        )}
+                        {activeMenu === 'My Orders' && (
+                            <Orders user={user} showOnlyMyOrders={true} />
                         )}
                         {activeMenu === 'Shop' && (
                             <Shops user={user} />
