@@ -23,11 +23,12 @@ const { monthlySalaryCron } = require('./jobs/salaryScheduler');
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
-    
-    
-    
+    console.log('MongoDB connected successfully');
   })
-  .catch(err => );
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  });
 
 // Use routes
 app.use('/api/auth', authRoutes);
