@@ -15,7 +15,7 @@ router.get('/', auth, async (req, res) => {
             .sort({ name: 1 });
         res.json(companies);
     } catch (err) {
-
+        console.error('Companies fetch error:', err);
         res.status(500).json({ msg: "Server Error" });
     }
 });
